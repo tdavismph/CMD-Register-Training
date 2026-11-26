@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CMD Register Training Outline</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<style>
+/* Layout: one reading column of short sections, each holding one table. Palette and type follow the CMD Register itself. */
+:root{--bg:#eef2ef;--surface:#ffffff;--ink:#16302b;--muted:#586b66;--line:#cfd9d4;--accent:#1c6aa8;--accent-soft:#dcebf7;--dlg:#fbeccb;--dlg-ink:#6b4500;--chk:#dff1e6;--chk-ink:#1b5c3a;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10201d;--surface:#172b27;--ink:#e6efec;--muted:#a3b5b0;--line:#2e4741;--accent:#6db4ea;--accent-soft:#1d3a52;--dlg:#4a3a12;--dlg-ink:#f3d58c;--chk:#1c4532;--chk-ink:#a9e2c2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10201d;--surface:#172b27;--ink:#e6efec;--muted:#a3b5b0;--line:#2e4741;--accent:#6db4ea;--accent-soft:#1d3a52;--dlg:#4a3a12;--dlg-ink:#f3d58c;--chk:#1c4532;--chk-ink:#a9e2c2;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+main{max-width:1180px;margin:0 auto;padding:28px 18px 60px;display:flex;flex-direction:column;gap:22px}
+h1{font-size:30px;line-height:1.15;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:19px;margin:0 0 10px;font-weight:800;text-wrap:balance}
+p{margin:0 0 10px;max-width:72ch} p:last-child{margin-bottom:0}
+.lede{color:var(--muted);font-size:17px}
+section{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+thead th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;border-bottom:2px solid var(--line);white-space:nowrap}
+tr.part th{background:var(--accent-soft);font-size:15.5px;font-weight:800;padding-top:10px;padding-bottom:10px}
+tr.part td{background:var(--accent-soft)}
+.pc{color:var(--accent);margin-right:6px}
+.who{font-weight:600;font-size:13px;color:var(--muted);margin-left:10px}
+.no{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.mt{font-weight:700;min-width:150px}
+td.ds{width:52%;min-width:300px}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc{text-align:center;color:var(--line);width:46px;padding-left:4px;padding-right:4px} .rc.on{color:var(--accent);font-size:17px;line-height:1.2}
+thead th.rc{color:var(--muted)}
+.fmt{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:12.5px;font-weight:700;white-space:nowrap}
+.fmt.dlg{background:var(--dlg);color:var(--dlg-ink);border-color:transparent} .fmt.chk{background:var(--chk);color:var(--chk-ink);border-color:transparent}
+tfoot td{font-weight:800;border-bottom:0;border-top:2px solid var(--line)}
+ol,ul{margin:0;padding-left:22px;max-width:76ch} li{margin-bottom:7px}
+.small{font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>CMD Register Training Manual: outline</h1>
+<p class="lede">An interactive manual for the CBIO Cardiometabolic Disease Register. The learner reads directions on the left and does each task in the Register itself on the right. This page is the proposed outline, for review before the manual is built.</p>
+</header>
+
+<section>
+<h2>How the manual will work</h2>
+<div class="tw"><table>
+<thead><tr><th scope="col">Feature</th><th scope="col">Proposal</th></tr></thead>
+<tbody>
+<tr><td class="mt">Two panes</td><td class="ds">Directions on the left, the working Register on the right. A bar between them drags to change the widths. On a narrow tablet the panes stack, with a button to switch between them.</td></tr>
+<tr><td class="mt">Practice data</td><td class="ds">The Register opens with its example data, so nothing a learner enters reaches the project database. Each module resets the example to a known starting point.</td></tr>
+<tr><td class="mt">Guided steps</td><td class="ds">The manual asks for one action at a time: touch a tab, choose an answer, type a reading. It checks what was done in the Register. A correct action gets a short confirmation such as "Correct!" or "Good!". An incorrect one gets an explanation of where to touch and why, and the learner tries again.</td></tr>
+<tr><td class="mt">Dialogues</td><td class="ds">A chat window in the left pane plays a conversation between the learner and a patient, a family member or a colleague. Example: "You ask her about each danger sign. She says no, only a slight headache." The learner then records it in the Register, here by choosing no danger signs, before the conversation continues.</td></tr>
+<tr><td class="mt">Questions</td><td class="ds">Short questions answered from what the Register shows, with an explanation after each answer.</td></tr>
+<tr><td class="mt">Checks</td><td class="ds">Each part ends with a task done without hints and a set of questions. The score is shown to the learner with the modules to repeat.</td></tr>
+<tr><td class="mt">Roles</td><td class="ds">The learner chooses a role on the first screen and receives only the parts for that role, in order. Progress is kept in the browser on that device.</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:10px">Checking what the learner did depends on the manual and the Register being served from the same site (tdavismph.github.io), which they will be. This has not been built or tested yet.</p>
+</section>
+
+<section>
+<h2>Who takes which parts</h2>
+<div class="tw"><table>
+<thead><tr><th scope="col">Role</th><th scope="col">Parts</th><th scope="col" class="n">Estimated time</th></tr></thead>
+<tbody>
+<tr><td class="mt">Leader Neighbor</td><td>1 and 2</td><td class="n">2 h 20 min</td></tr>
+<tr><td class="mt">Leader Neighbor Trainer</td><td>1, 2 and 3</td><td class="n">3 h 25 min</td></tr>
+<tr><td class="mt">Promoter (CHO)</td><td>1, 2, 3 and 4</td><td class="n">4 h 35 min</td></tr>
+<tr><td class="mt">Administrator</td><td>1, 2, 3, 4 and 5</td><td class="n">6 h 05 min</td></tr>
+<tr><td class="mt">Clinic staff</td><td>1, then the clinic track</td><td class="n">0 h 55 min</td></tr>
+<tr><td class="mt">Enumerators</td><td>1, then the census track</td><td class="n">1 h 00 min</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:10px">Times are my estimates for a first run through, not measured. They will need correcting after a pre-test with real users.</p>
+</section>
+
+<section>
+<h2>Modules for the four cumulative roles</h2>
+<div class="tw"><table>
+<thead><tr><th scope="col">No.</th><th scope="col">Module</th><th scope="col">What the learner does in the Register</th><th scope="col">Format</th><th scope="col" class="rc">LN</th><th scope="col" class="rc">LNT</th><th scope="col" class="rc">Prom.</th><th scope="col" class="rc">Admin</th><th scope="col" class="n">Minutes</th></tr></thead>
+<tbody>
+<tr class="part"><th colspan="4" scope="colgroup"><span class="pc">Part 1</span> Starting out <span class="who">first needed by: Everyone</span></th><td class="rc"></td><td class="rc"></td><td class="rc"></td><td class="rc"></td><td class="n">20</td></tr>
+<tr><td class="no">1.1</td><td class="mt">How this manual works</td><td class="ds">Click a tab in the Register, type in a search box and press a button, to see how the manual answers a correct and an incorrect action.</td><td><span class="fmt ">Guided steps</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">1.2</td><td class="mt">Opening the Register</td><td class="ds">Open the example data. Read the sign-in screen: sign-in name and PIN. Find the line that shows whether records have been sent to the server and how many changes are waiting.</td><td><span class="fmt ">Guided steps</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">1.3</td><td class="mt">Finding a household and a person</td><td class="ds">Search by name or house number. Open a household, read where the house is, open a person, and say what each coloured label means. Open the information button on the diabetes-risk score.</td><td><span class="fmt ">Guided steps, then questions</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr class="part"><th colspan="4" scope="colgroup"><span class="pc">Part 2</span> Home visits and group lessons <span class="who">first needed by: Leader Neighbor</span></th><td class="rc"></td><td class="rc"></td><td class="rc"></td><td class="rc"></td><td class="n">120</td></tr>
+<tr><td class="no">2.1</td><td class="mt">The Today list</td><td class="ds">Find who has priority today, how many monthly visits are left and which screening visits are due. Answer: which households are visited every month, and which about three times a year?</td><td><span class="fmt ">Guided steps, then questions</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">2.2</td><td class="mt">A screening visit from start to finish</td><td class="ds">Follow a visit with a woman of 52 who has never been told she has high blood pressure. Record the greeting questions, the danger-sign question (she has only a slight headache: choose no danger signs), the blood pressure, the habits and waist, the messages shared and the one or two small actions she agrees to. Save.</td><td><span class="fmt dlg">Dialogue</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">15</td></tr>
+<tr><td class="no">2.3</td><td class="mt">A raised reading</td><td class="ds">A man's reading is raised for the first time, then raised again at the re-check. Record both visits and read what the Register decides each time. Choose what to tell him.</td><td><span class="fmt dlg">Dialogue</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">2.4</td><td class="mt">Danger signs and very high readings</td><td class="ds">Three short visits: a person with chest pain, a reading of 180/110 or more, and a pregnant woman with a raised reading. Each time, record it and confirm that a new referral was made.</td><td><span class="fmt dlg">Dialogue</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">2.5</td><td class="mt">Visiting a person on treatment</td><td class="ds">A woman with hypertension and diabetes says she takes her tablets most days. Record whether she takes them every day, which are missed and why, her NHIS card, her review date, the questions on her feet and on low sugar, and how she did with her last commitment.</td><td><span class="fmt dlg">Dialogue</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">15</td></tr>
+<tr><td class="no">2.6</td><td class="mt">Following up a referral</td><td class="ds">A man referred two weeks ago has not gone. Record the follow-up: not yet gone, went but the clinic has not recorded it, went elsewhere, or will not go, and the reason. Learn why a Leader Neighbor cannot close a referral.</td><td><span class="fmt dlg">Dialogue</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">2.7</td><td class="mt">Counselling pages</td><td class="ds">Open the page that fits what the person said, and use the picture and the questions on it. Includes the rule that a Leader Neighbor never advises starting aspirin.</td><td><span class="fmt ">Guided steps</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">2.8</td><td class="mt">The group lesson</td><td class="ds">Open this month's lesson, read what people will do, and record who attended.</td><td><span class="fmt ">Guided steps</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">2.9</td><td class="mt">An event, a death or a move</td><td class="ds">Record a hospital admission for one person and a move away for another.</td><td><span class="fmt ">Guided steps</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">2.10</td><td class="mt">The map</td><td class="ds">Find your Neighbor Group outline, read the two colours (monthly visits, screening visits), touch a house and open its household.</td><td><span class="fmt ">Guided steps</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">2.11</td><td class="mt">Adding a new household</td><td class="ds">Record a new family: head of household, location (from the tablet or by touching the map) and how to find the house. Read which Neighbor Group the Register names, and what happens while the Trainer has not yet confirmed it.</td><td><span class="fmt ">Guided steps</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">2.12</td><td class="mt">My results</td><td class="ds">Read your own figures: people screened, people on treatment, referrals open, visits done.</td><td><span class="fmt ">Questions</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">2.13</td><td class="mt">Leader Neighbor check</td><td class="ds">One full visit without hints, then ten questions.</td><td><span class="fmt chk">Check</span></td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr class="part"><th colspan="4" scope="colgroup"><span class="pc">Part 3</span> Supporting a Care Group <span class="who">first needed by: Trainer</span></th><td class="rc"></td><td class="rc"></td><td class="rc"></td><td class="rc"></td><td class="n">65</td></tr>
+<tr><td class="no">3.1</td><td class="mt">My Care Group page</td><td class="ds">Read the list of your Leader Neighbors, find who needs a supervision visit first, and switch the Area box between all of them and one of them.</td><td><span class="fmt ">Guided steps, then questions</span></td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">3.2</td><td class="mt">Confirming new households</td><td class="ds">Three new households wait: one in the right group, one that belongs to the Leader Neighbor next door, and one that is not a household. Confirm, pass on and remove.</td><td><span class="fmt ">Guided steps</span></td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">3.3</td><td class="mt">Observing a home visit (QIVC)</td><td class="ds">QIVC is the Quality Improvement and Verification Checklist. Read a visit as it happens, mark each step yes, no or not applicable, give the three ratings from 1 to 10 and write feedback for the Leader Neighbor.</td><td><span class="fmt dlg">Dialogue</span></td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">20</td></tr>
+<tr><td class="no">3.4</td><td class="mt">Observing a group lesson (QIVC)</td><td class="ds">The same for a group lesson, in a shortened form.</td><td><span class="fmt dlg">Dialogue</span></td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">3.5</td><td class="mt">Referrals</td><td class="ds">Open the list of referrals, add a follow-up after speaking with a family, and close one referral as declined and one as seen elsewhere. Only a Trainer or a Promoter closes a referral.</td><td><span class="fmt dlg">Dialogue</span></td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">3.6</td><td class="mt">The household map and Results</td><td class="ds">See all the Neighbor Groups in your Care Group area on the map, and read the Results page for one Leader Neighbor and for the whole group.</td><td><span class="fmt ">Questions</span></td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">3.7</td><td class="mt">Trainer check</td><td class="ds">Score one observed visit without hints, then ten questions.</td><td><span class="fmt chk">Check</span></td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr class="part"><th colspan="4" scope="colgroup"><span class="pc">Part 4</span> Screening, quality and reports <span class="who">first needed by: Promoter (CHO)</span></th><td class="rc"></td><td class="rc"></td><td class="rc"></td><td class="rc"></td><td class="n">70</td></tr>
+<tr><td class="no">4.1</td><td class="mt">Screening day</td><td class="ds">Test blood sugar by fingerstick for four people: fasting and not fasting, a result below and above the line, and one person with a danger sign. Record each and read what the Register decides.</td><td><span class="fmt dlg">Dialogue</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">15</td></tr>
+<tr><td class="no">4.2</td><td class="mt">Blood pressure re-checks</td><td class="ds">Work through the list of people whose reading was raised once. Record the re-check and see who is referred and who returns to screening.</td><td><span class="fmt dlg">Dialogue</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">4.3</td><td class="mt">Quality of work</td><td class="ds">Find the priority supervision visits, score a Trainer with the checklist, and read which steps are most often not done.</td><td><span class="fmt ">Guided steps, then questions</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">4.4</td><td class="mt">Reports</td><td class="ds">Answer questions from each of the nine report sections, for example how many adults aged 35 or older have been screened in one Care Group, and the main reason given for missed medicine.</td><td><span class="fmt ">Questions</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">15</td></tr>
+<tr><td class="no">4.5</td><td class="mt">Care Groups compared</td><td class="ds">Find the Care Group that is furthest ahead and the one furthest behind on two measures.</td><td><span class="fmt ">Questions</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">4.6</td><td class="mt">The census map</td><td class="ds">Read the colours for hypertension and diabetes, the Neighbor Group outlines and the Care Group area boundaries. Covers who may see these colours and why.</td><td><span class="fmt ">Guided steps, then questions</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">4.7</td><td class="mt">Promoter check</td><td class="ds">Fifteen questions and two short tasks.</td><td><span class="fmt chk">Check</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr class="part"><th colspan="4" scope="colgroup"><span class="pc">Part 5</span> Setting up and running the project <span class="who">first needed by: Administrator</span></th><td class="rc"></td><td class="rc"></td><td class="rc"></td><td class="rc"></td><td class="n">90</td></tr>
+<tr><td class="no">5.1</td><td class="mt">Workers, sign-in names and PINs</td><td class="ds">How each kind of worker is added, given a new PIN and removed. The example data cannot add workers, so this module uses pictures of the signed-in screens (see the decisions listed last on this page).</td><td><span class="fmt ">Reading, then questions</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">5.2</td><td class="mt">Settings and the programme calendar</td><td class="ds">Read the start date and what depends on it, the table of rules, the diabetes-risk cut-off and the units. Change the units and change them back.</td><td><span class="fmt ">Guided steps</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">5.3</td><td class="mt">Census progress</td><td class="ds">Read how many households each Enumerator pair has completed and the figures used to plan the Care Groups.</td><td><span class="fmt ">Questions</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="n">5</td></tr>
+<tr><td class="no">5.4</td><td class="mt">The census map area</td><td class="ds">Draw a new map area and preview it, without saving. Only the Administrator can change the area, and each change is recorded.</td><td><span class="fmt ">Guided steps</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">5.5</td><td class="mt">Setting the Neighbor Groups</td><td class="ds">Unlock, choose the number of groups and the balance, press Set Neighbor Groups, press it again for another proposal, move one household to the group next door, read which households would change Leader Neighbor, and fix the groups.</td><td><span class="fmt ">Guided steps</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="n">15</td></tr>
+<tr><td class="no">5.6</td><td class="mt">Care Group areas</td><td class="ds">Use Suggest areas. Then build one area by hand: touch Neighbor Groups on the map, choose the Trainer and a boundary colour, press Assign LNT, check that every area is joined up, and fix the boundaries.</td><td><span class="fmt ">Guided steps</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">5.7</td><td class="mt">Recording the Leader Neighbors</td><td class="ds">Record the person a group has chosen from its adults aged 35 or older. Covers the note on waist measurement and what the warning beside a man's name means.</td><td><span class="fmt ">Guided steps, then questions</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">5.8</td><td class="mt">Changes after fixing</td><td class="ds">Unlock with the password, make a change, cancel it, and place a household from the waiting list. Read the list of changes made.</td><td><span class="fmt ">Guided steps</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+<tr><td class="no">5.9</td><td class="mt">Administrator check</td><td class="ds">Set up a small project from census to Leader Neighbors without hints.</td><td><span class="fmt chk">Check</span></td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc" aria-label="not included">–</td><td class="rc on" aria-label="included">●</td><td class="n">10</td></tr>
+</tbody>
+<tfoot><tr><td colspan="4">Total minutes for each role (39 modules in all)</td><td class="n">140</td><td class="n">205</td><td class="n">275</td><td class="n">365</td><td></td></tr></tfoot>
+</table></div>
+<p class="small" style="margin-top:10px">LN: Leader Neighbor. LNT: Leader Neighbor Trainer. Prom.: Promoter (CHO, Community Health Officer). A filled circle means the role takes the module.</p>
+</section>
+
+<section>
+<h2>Separate tracks</h2>
+<p>Clinic staff and Enumerators do different work from the four roles above, so each has a short track of its own after Part 1.</p>
+<div class="tw"><table>
+<thead><tr><th scope="col">No.</th><th scope="col">Module</th><th scope="col">What the learner does in the Register</th><th scope="col">Format</th><th scope="col" class="n">Minutes</th></tr></thead>
+<tbody>
+<tr class="part"><th colspan="4" scope="colgroup">Clinic staff <span class="who">Part 1, then:</span></th><td class="n">35</td></tr>
+<tr><td class="no">C.1</td><td class="mt">A referred patient at the clinic</td><td class="ds">A man arrives with a referral. Record the clinic blood pressure, the laboratory test and result, whether hypertension and diabetes are confirmed, the medicines and the review date.</td><td><span class="fmt dlg">Dialogue</span></td><td class="n">15</td></tr>
+<tr><td class="no">C.2</td><td class="mt">The Patients list</td><td class="ds">Search for any adult, read each patient's Leader Neighbor and Trainer, and find whose review date has passed.</td><td><span class="fmt ">Guided steps, then questions</span></td><td class="n">10</td></tr>
+<tr><td class="no">C.3</td><td class="mt">Referrals, the census map and Reports</td><td class="ds">Read the open referrals, the map colours and three report sections.</td><td><span class="fmt ">Questions</span></td><td class="n">10</td></tr>
+<tr class="part"><th colspan="4" scope="colgroup">Enumerators <span class="who">Part 1, then:</span></th><td class="n">40</td></tr>
+<tr><td class="no">E.1</td><td class="mt">At the door</td><td class="ds">Give the agreed introduction, record the location of the house and describe how to find it. Covers what to do when the location is poor.</td><td><span class="fmt dlg">Dialogue</span></td><td class="n">10</td></tr>
+<tr><td class="no">E.2</td><td class="mt">Interviewing each adult</td><td class="ds">Record two adults: the history questions, three blood pressure readings, and height and waist for those aged 35 or older. Choose what to say about each result.</td><td><span class="fmt dlg">Dialogue</span></td><td class="n">20</td></tr>
+<tr><td class="no">E.3</td><td class="mt">Call-backs, refusals and empty houses</td><td class="ds">Record a house where nobody is home, one that refuses and one that is vacant. Return to a call-back and complete it.</td><td><span class="fmt ">Guided steps</span></td><td class="n">10</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>Decisions needed before building</h2>
+<ol>
+<li><b>Clinic and Enumerator tracks.</b> You named four roles. Should the two separate tracks be built now, later or not at all?</li>
+<li><b>TB and HIV modules.</b> These are optional in the Register and marked as a draft, not yet pre-tested or clinically reviewed. I propose leaving them out of the manual until they are reviewed.</li>
+<li><b>Adding workers (module 5.1).</b> The example data cannot add workers or set PINs. The module can use pictures of the signed-in screens, or the Register can be given a practice form in example mode. The second is more work and more useful.</li>
+<li><b>Record of completion.</b> Progress kept on the learner's own device is simple. A record that a Trainer or the Administrator can see would need the server.</li>
+<li><b>Language and names.</b> English first, with the example data's Ghanaian names in the dialogues. Say if the dialogues should also be prepared for translation.</li>
+<li><b>Depth for senior roles.</b> A Promoter or Administrator takes all of Part 2, about two hours. A shortened Part 2 for them is possible if that is too long.</li>
+</ol>
+</section>
+</main>
+</body>
+</html>
