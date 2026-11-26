@@ -1,0 +1,250 @@
+/* The course: parts, roles and lessons.
+   A lesson with "steps" is built. One without is listed as planned.
+   In a step, ok / bad / partial / setup are small expressions run inside the Register. V holds the values the lesson's setup returned;
+   A is the action of the last button touched in the Register during the step. Text may use {name} to show a value from V. */
+const PARTS={
+ "1":{title:"Starting out",who:"Everyone",c:"var(--p1)"},
+ "2":{title:"Home visits and group lessons",who:"Leader Neighbor",c:"var(--p2)"},
+ "3":{title:"Supporting a Care Group",who:"Trainer",c:"var(--p3)"},
+ "4":{title:"Screening, quality and reports",who:"Promoter (CHO)",c:"var(--p4)"},
+ "5":{title:"Setting up and running the project",who:"Administrator",c:"var(--p5)"},
+ "C":{title:"Clinic staff",who:"Clinic staff",c:"var(--pC)"},
+ "E":{title:"Census",who:"Enumerators",c:"var(--pE)"}};
+const ROLES={
+ ln:{name:"Leader Neighbor",parts:["1","2"]},
+ lnt:{name:"Leader Neighbor Trainer",parts:["1","2","3"]},
+ prom:{name:"Promoter (CHO)",parts:["1","2","3","4"]},
+ admin:{name:"Administrator",parts:["1","2","3","4","5"]},
+ clinic:{name:"Clinic staff",parts:["1","C"],optional:["2","3","4"]},
+ enum:{name:"Enumerator",parts:["1","E"]}};
+
+const DANGER="a severe headache, chest pain, breathlessness, a sudden change in sight, weakness or numbness on one side, a drooping face, trouble speaking, or confusion";
+
+const LESSONS=[
+/* ---------------- Part 1 ---------------- */
+{id:"1.1",part:"1",title:"How this manual works",fmt:"Guided steps",mins:5,role:"l20",
+ setup:`(()=>{const h=IX.lnH.l20[3];return {hid:h.id,head:h.head,no:h.no,sur:h.head.split(" ").pop(),me:me().name}})()`,
+ steps:[
+  {t:"info",html:`<p>The directions are on this side. The Register is on the other side, and it is the real Register, working on example data.</p><p>Drag the grey bar between the two sides to make either one wider.</p><p>For practice you are signed in as <b>{me}</b>, a Leader Neighbor in the example data. Nothing you enter during the training reaches the project's real records.</p>`},
+  {t:"do",html:`Touch the <b>Households</b> tab in the Register.`,ok:`UI.tab==="hhs"&&!UI.mode`,hint:`The tabs are the row of words under the Register's title: Today, Households, Map and so on. Touch the word Households.`},
+  {t:"do",html:`Type <b>{sur}</b> in the search box.`,ok:`UI.q.trim().toLowerCase()===V.sur.toLowerCase()`,hint:`The search box is just under the heading Households. Touch it and type {sur}. The list shortens as you type.`},
+  {t:"do",html:`Open the household of <b>{head}</b>, house number {no}.`,ok:`UI.mode==="hh"&&UI.hh===V.hid`,bad:[{when:`UI.mode==="hh"&&UI.hh!==V.hid`,msg:`That is a different household. Touch ‹ Back, then open {head}, house number {no}.`}],hint:`Touch the row that shows {head} and the number {no}.`},
+  {t:"do",html:`Go back to the list with <b>‹ Back</b>.`,ok:`!UI.mode&&UI.tab==="hhs"`,hint:`‹ Back is the first line of the household page, above the name.`}],
+ quiz:[
+  {q:"Where do the entries you make during this training go?",opts:["Into the project's real records","They stay in the example data on this device, and are cleared when a lesson starts again","To the clinic"],ans:1,why:"The training uses the Register's example data. Nothing reaches the project's records, so you can practise freely.",review:0},
+  {q:"You do a step wrong the first time and right the second time. What happens to your score?",opts:["Nothing: only the final result counts","You earn fewer points for that step than if it had been right the first time","You lose all the points for the lesson"],ans:1,why:"Each step is worth 10 points when it is right the first time. Each wrong try takes 3 points off that step, down to 2."}]},
+
+{id:"1.2",part:"1",title:"Opening the Register",fmt:"Reading, then questions",mins:5,role:"l20",
+ steps:[
+  {t:"info",html:`<p>When the Register opens for the first time it offers two choices.</p><p><b>Try it with example data</b> opens a practice copy. The people are fictitious and nothing is sent anywhere.</p><p><b>Sign in</b> opens your real work. You type your sign-in name and your PIN, a number of six or more digits that the Administrator gave you. After five wrong PINs the Register makes you wait 15 minutes.</p>`},
+  {t:"info",html:`<p>When you are signed in, your records are kept on the tablet and sent to the server whenever there is a connection. You can work with no connection at all.</p><p>The small line under the Register's title tells you where things stand, for example <b>Synced 10:40</b>, or <b>Offline. 3 changes waiting.</b></p><p>The <b>Account</b> tab has the buttons <b>Sync now</b> and <b>Sign out</b>.</p>`},
+  {t:"info",html:`<p>The Register also has optional parts for tuberculosis and HIV. They are not taught in this version of the training.</p>`}],
+ quiz:[
+  {q:"You are visiting homes where there is no phone signal. What should you do?",opts:["Stop work until there is a signal","Carry on: the records stay on the tablet and are sent when there is a connection","Write everything on paper and type it in later"],ans:1,why:"The Register keeps records on the tablet and sends them when there is a connection.",review:1},
+  {q:"The line under the title says \"Offline. 3 changes waiting.\" What does it mean?",opts:["Three records have been lost","Three changes are saved on the tablet and not yet sent to the server","Three other workers are waiting for you"],ans:1,why:"Nothing is lost. The changes are on the tablet and go to the server at the next sync.",review:1},
+  {q:"What is a PIN?",opts:["The number of your house","A secret number of six or more digits that you type to sign in","The number of the tablet"],ans:1,why:"Your sign-in name and PIN together open your own work. Do not share the PIN.",review:0}]},
+
+{id:"1.3",part:"1",title:"Finding a household and a person",fmt:"Guided steps, then questions",mins:10,role:"l20",
+ setup:`(()=>{const p=S.p.find(p=>IX.hh[p.hh].ln==="l20"&&alive(p)&&p.htn.dx&&p.htn.rx&&!p.dm.dx);const h=IX.hh[p.hh];return {pid:p.id,pname:p.name,hid:h.id,head:h.head,no:h.no}})()`,
+ steps:[
+  {t:"do",html:`Open the household of <b>{head}</b>, house number {no}.`,ok:`UI.mode==="hh"&&UI.hh===V.hid`,partial:`UI.tab==="hhs"&&!UI.mode`,bad:[{when:`UI.mode==="hh"&&UI.hh!==V.hid`,msg:`That is a different household. Touch ‹ Back, then open {head}, house number {no}.`}],hint:`Touch the Households tab. Type part of the name or the number {no} in the search box, then touch the row.`},
+  {t:"info",html:`<p>Look at the card <b>Where this house is</b>. It shows what the census team wrote about the place, a small map with the house marked, and the button <b>Open in a maps app</b> for directions.</p><p>Below it, each adult in the household has a card with coloured labels and two buttons.</p>`},
+  {t:"do",html:`Touch <b>Health record</b> on the card of <b>{pname}</b>.`,ok:`UI.mode==="person"&&UI.pid===V.pid`,bad:[{when:`UI.mode==="person"&&UI.pid!==V.pid`,msg:`That is another member of the household. Touch ‹ Back and choose {pname}.`},{when:`UI.mode==="visit"`,msg:`That started a visit. Touch ‹ Cancel, then touch Health record, the second button on the card.`}],hint:`Each person's card has two buttons: Start visit and Health record. Touch Health record on the card of {pname}.`},
+  {t:"ask",q:`{pname} has the label "On BP treatment". What does it tell you?`,opts:["The blood pressure was normal at the last visit","A health worker has diagnosed high blood pressure and the person has been given medicine for it","The person must go to the clinic today"],ans:1,why:`"On BP treatment" means a diagnosis of high blood pressure, with medicine from a health facility. It says nothing about today's reading.`},
+  {t:"do",html:`Go back, and then touch the <b>Map</b> tab.`,ok:`UI.tab==="cmap"&&!UI.mode`,partial:`UI.mode==="hh"||!UI.mode`,hint:`Touch ‹ Back until the tabs are active again, then touch Map.`},
+  {t:"info",html:`<p>The map shows your own households. The outline is your Neighbor Group, the households you visit.</p><p>An orange square is a household on monthly visits. A green square is a household visited for screening about three times a year. Touch a square to see whose house it is.</p>`}],
+ quiz:[
+  {q:"What can you type in the search box on the Households tab?",opts:["Only the house number","A name or a house number","Only the name of the head of the household"],ans:1,why:"The search looks at the names of everyone in the household and at the house number.",review:0},
+  {q:"On a Leader Neighbor's map, what do the colours of the squares show?",opts:["Which households have high blood pressure or diabetes","How often the household is visited: monthly, or for screening about three times a year","Which households are rich or poor"],ans:1,why:"A Leader Neighbor's map shows the visit schedule only. It never shows a person's condition by colour.",review:5}]},
+
+/* ---------------- Part 2 ---------------- */
+{id:"2.1",part:"2",title:"The Today list",fmt:"Guided steps, then questions",mins:5,role:"l20",
+ setup:`(()=>{const ts=tasks("l20");return {first:ts[0].h.id,head:ts[0].h.head,n2:ts.filter(t=>t.p===2).length,n3:ts.filter(t=>t.p===3).length}})()`,
+ steps:[
+  {t:"do",html:`Touch the <b>Today</b> tab.`,ok:`UI.tab==="today"&&!UI.mode`,hint:`Today is the first tab.`},
+  {t:"info",html:`<p>The first card is this month's group lesson. Under it are three numbers: <b>Priority</b> (people who need you first, such as an open referral), <b>Monthly visits left</b> and <b>Screening visits due</b>.</p><p>Below the numbers, the households are listed in the order to visit them.</p>`},
+  {t:"ask",kind:"num",q:"Read the Register. How many monthly visits are left?",ans:`tasks("l20").filter(t=>t.p===2).length`,why:"The middle number, under Monthly visits left, is the count."},
+  {t:"do",html:`Open the first household on the list, <b>{head}</b>.`,ok:`UI.mode==="hh"&&UI.hh===V.first`,bad:[{when:`UI.mode==="hh"&&UI.hh!==V.first`,msg:`That is not the first on the list. Touch ‹ Back and open {head}, the card nearest the three numbers.`}],hint:`Touch Open on the first card under the three numbers.`}],
+ quiz:[
+  {q:"Which households does a Leader Neighbor visit every month?",opts:["All of them","Those with a person who has high blood pressure or diabetes, or an adult at risk","Only those that ask for a visit"],ans:1,why:"Households with a patient or an adult at risk are visited monthly and belong to the group lesson. The others receive a screening visit about three times a year.",review:1},
+  {q:"Which households should you visit first?",opts:["The ones nearest your house","The ones the Register lists first, starting with Priority","The ones you visited last month"],ans:1,why:"The Today list is already in order. Priority comes first.",review:1}]},
+
+{id:"2.2",part:"2",title:"A screening visit from start to finish",fmt:"Dialogue",mins:15,role:"l20",
+ setup:`(()=>{CFG.mods={tb:false,hiv:false};for(const h of IX.lnH.l20)for(const p of IX.hhP[h.id]||[]){if(!alive(p)||p.sex!=="F"||p.age<50||p.age>72||p.htn.dx||p.dm.dx||isSurv(p)||openRef(p).length||onTB(p)||artLn(p)||atRisk(p))continue;
+   if(S.v.some(v=>v.p===p.id&&v.d===TODAY))continue;const nV=S.v.filter(v=>v.p===p.id&&v.kind!=="census").length;
+   return {pid:p.id,name:p.name,first:p.name.split(" ")[0],hid:h.id,head:h.head,no:h.no,age:p.age,hab:nV%3===0||!p.hab,risk:!p.riskD,me:me().name};}return null})()`,
+ steps:[
+  {t:"do",chat:[["narr","It is morning. You reach house {no}, the home of {head}. {name}, aged {age}, is due a screening visit."]],
+   html:`Open the household of <b>{head}</b>, house number {no}.`,ok:`UI.mode==="hh"&&UI.hh===V.hid`,partial:`UI.tab==="hhs"&&!UI.mode`,bad:[{when:`UI.mode==="hh"&&UI.hh!==V.hid`,msg:`That is a different household. Touch ‹ Back and open {head}, house number {no}.`}],hint:`Touch the Households tab, find {head} (number {no}) and touch the row.`},
+  {t:"do",chat:[["you","Good morning. I am {me}, your Leader Neighbor. May I check your blood pressure today? Who would you like to stay with us while we talk?"],["them","Good morning, come in. My daughter can stay."]],
+   html:`Touch <b>Start visit</b> on the card of <b>{name}</b>.`,ok:`UI.mode==="visit"&&UI.F&&UI.F.pid===V.pid`,bad:[{when:`UI.mode==="visit"&&UI.F&&UI.F.pid!==V.pid`,msg:`That started a visit for another member of the household. Touch ‹ Cancel and choose {name}.`}],hint:`Find the card with the name {name} and touch its blue button, Start visit.`},
+  {t:"do",chat:[["you",`Before I measure, do you have any of these today: ${DANGER}?`],["them","No, none of those. Only a little headache since yesterday. It is not strong."]],
+   html:`Record her answer under <b>Does the person have any of these today?</b>`,ok:`UI.F&&UI.F.warn.length===1&&UI.F.warn[0]==="__none"`,
+   bad:[{when:`UI.F&&UI.F.warn.includes("Severe headache")`,msg:`A little headache is not a danger sign. The sign on the list is a severe headache. Touch Severe headache again to take it off, then touch None of these.`},{when:`UI.F&&UI.F.warn.length>0&&!UI.F.warn.includes("__none")`,msg:`She said she has none of the signs on the list. Take off what you chose and touch None of these.`}],
+   partial:`UI.F&&UI.F.warn.length===0`,hint:`She has none of the danger signs. Touch None of these, the last choice in the list under Step 1.`},
+  {t:"do",auto:false,chat:[["you","Has a health worker ever told you that you have high blood pressure? Or diabetes, which some call sugar disease?"],["them","No, neither."],["you","Have you ever been told that you had a stroke, or a heart attack?"],["them","No, never."]],
+   html:`Record her answers to the questions under <b>Step 2</b>. Then touch <b>Check my work</b> below.`,ok:`(()=>{const F=UI.F,p=IX.p[V.pid];return !!F&&F.dxH==="n"&&F.dxD==="n"&&(!hxAsk(F,p,"st")||F.hxS==="n")&&(!hxAsk(F,p,"mi")||F.hxM==="n")})()`,
+   hint:`Under Step 2, touch No for high blood pressure and No for diabetes. If the Register also asks about a stroke and a heart attack, touch No for each.`},
+  {t:"do",auto:false,chat:[["narr","She sits on a chair with her back against it, feet flat on the floor, her arm resting on the table at the level of her heart. She has rested for five minutes."],["narr","The first reading is 128 over 82. Two minutes later the second is 126 over 80."]],
+   html:`Type both readings under <b>Blood pressure</b>. Then touch <b>Check my work</b>.`,ok:`(()=>{const r=UI.F&&UI.F.r;return !!r&&+r[0][0]===128&&+r[0][1]===82&&+r[1][0]===126&&+r[1][1]===80})()`,
+   hint:`Reading 1: type 128 in the box marked upper and 82 in the box marked lower. Reading 2: 126 and 80. The upper number is always the larger one.`},
+  {t:"info",html:`<p>Look just under the readings. The Register shows the average and what it means. Here the blood pressure is normal.</p><p>The Register asked for two readings only. It opens a <b>Third reading</b> when the first two differ by more than 10.</p>`},
+  {t:"do",auto:false,when:`V.hab`,chat:[["you","Yesterday, was salt added to your food at the table? How many sweet drinks did you have? On how many of the last seven days did you walk briskly, or do other activity, for 30 minutes? Do you smoke or use tobacco?"],["them","I added no salt at the table. I drank one malt. I walked briskly to the market on three days. I do not use tobacco."]],
+   html:`Record her four answers under <b>Habits and risk</b>. Then touch <b>Check my work</b>.`,ok:`(()=>{const F=UI.F;return !!F&&F.salt==="n"&&F.drinks==="1"&&+F.act===3&&F.tob==="n"})()`,
+   hint:`Salt added at the table: No. Sweet drinks: One. Days with 30 minutes of activity: type 3. Tobacco: No.`},
+  {t:"do",auto:false,when:`V.risk`,chat:[["you","Does a parent, brother or sister of yours have diabetes? Has a health worker ever said that your sugar was high?"],["them","Nobody in my family, as far as I know. And no one has told me that."]],
+   html:`Record these two answers, also under <b>Habits and risk</b>. Then touch <b>Check my work</b>.`,ok:`(()=>{const F=UI.F;return !!F&&F.fam==="n"&&F.prev==="n"})()`,hint:`Touch No for a family member with diabetes, and No for sugar ever found high.`},
+  {t:"info",html:`<p>Under <b>Step 4</b> the Register has opened a counselling page that fits this visit. Read its question aloud, listen to her answer, and then share the messages on the page.</p><p>The waist is measured in private, by a woman for a woman. Leave the box empty if it is not measured today.</p>`},
+  {t:"do",chat:[["you","Of the things we talked about, which one or two would you like to try before I come again?"],["them","I will try the first one."]],
+   html:`Under <b>Step 5</b>, touch the action she agrees to.`,ok:`UI.F&&UI.F.commit.length>=1`,hint:`Step 5 lists small actions from the counselling page. Touch one of them so that it is highlighted.`},
+  {t:"do",chat:[["you","Thank you. Your blood pressure is normal today. I will come again in a few months to check it."]],
+   html:`Touch <b>Save the visit</b>.`,ok:`UI.mode!=="visit"&&S.v.some(v=>v.p===V.pid&&v.d===TODAY)`,hint:`Save the visit is the last button on the page. If the Register shows "Please complete the items marked with *", scroll up, answer the questions marked in red, and save again.`}],
+ quiz:[
+  {q:"Which of these must be in place before you take a blood pressure reading? Choose every one that applies.",multi:true,opts:["Seated, with the back supported","Feet flat on the floor","The arm at the level of the heart","Five minutes of rest first","Legs crossed","Talking during the reading"],ans:[0,1,2,3],why:"The person sits with the back supported, feet flat and the arm at heart level, after five minutes of rest. Crossed legs and talking can raise the reading.",review:4},
+  {q:"A woman says she has a slight headache and no other problem. What do you record under the danger signs?",opts:["Severe headache","None of these","Confusion"],ans:1,why:"Only a severe headache is a danger sign. A slight headache is recorded as None of these.",review:2},
+  {q:"When does the Register ask for a third blood pressure reading?",opts:["Always","When the first two readings differ by more than 10","When the person asks for one"],ans:1,why:"Two readings are taken one to two minutes apart. A third is needed only when they differ by more than 10.",review:5},
+  {q:"At the end of the visit, what do you agree with the person?",opts:["A long list of everything to change","One or two small actions that the person chooses","Nothing: the visit is only for measuring"],ans:1,why:"Step 5 is to agree on one or two small actions. Ask what would make them hard, and help to solve it.",review:9}]},
+
+{id:"2.3",part:"2",title:"A raised reading",fmt:"Dialogue",mins:10},
+{id:"2.4",part:"2",title:"Danger signs and very high readings",fmt:"Dialogue",mins:10},
+{id:"2.5",part:"2",title:"Visiting a person on treatment",fmt:"Dialogue",mins:15},
+{id:"2.6",part:"2",title:"Following up a referral",fmt:"Dialogue",mins:10},
+{id:"2.7",part:"2",title:"Counselling pages",fmt:"Guided steps",mins:10},
+{id:"2.8",part:"2",title:"The group lesson",fmt:"Guided steps",mins:10},
+{id:"2.9",part:"2",title:"An event, a death or a move",fmt:"Guided steps",mins:5},
+{id:"2.10",part:"2",title:"The map",fmt:"Guided steps",mins:5},
+{id:"2.11",part:"2",title:"Adding a new household",fmt:"Guided steps",mins:10},
+{id:"2.12",part:"2",title:"My results",fmt:"Questions",mins:5},
+{id:"2.13",part:"2",title:"Leader Neighbor check",fmt:"Check",mins:10},
+
+/* ---------------- Part 3 ---------------- */
+{id:"3.1",part:"3",title:"My Care Group page",fmt:"Guided steps, then questions",mins:5},
+{id:"3.2",part:"3",title:"Confirming new households",fmt:"Guided steps",mins:5,role:"t3",
+ setup:`(()=>{const g=PLAN.g.find(x=>x.ln==="l20"),o=ngAdj(g).find(x=>x.ca===g.ca&&x.ln),ll=x=>({lat:PLAN.o[0]+x.c[1]/1e5,lon:PLAN.o[1]+x.c[0]/1e5,acc:8,t:1}),was=UI.who;UI.who="l20";
+   UI.AH={head:"Abena Koomson",sex:"F",age:"47",nhis:"",lm:"Green gate beside the tailor",ln:"",gps:ll(g),gpsMsg:""};saveHh();const a=S.hh[S.hh.length-1].id;
+   UI.AH={head:"Yaw Badu",sex:"M",age:"58",nhis:"",lm:"Upstairs room over the phone shop",ln:"",gps:ll(o),gpsMsg:""};saveHh();const b=S.hh[S.hh.length-1].id;
+   UI.who=was;UI.mode=null;UI.tab="refs";UI.note=null;render();return {a,b,ln:IX.w.l20.name,other:o.name,otherLn:o.ln,g:g.no,og:o.no,me:me().name}})()`,
+ steps:[
+  {t:"info",html:`<p>For this lesson you are <b>{me}</b>, a Leader Neighbor Trainer.</p><p>When a Leader Neighbor adds a household after the census, it waits for her Trainer. The Trainer checks that it is a real household in the place shown, and then confirms it.</p><p>{ln} has added two households this week.</p>`},
+  {t:"do",html:`Touch the <b>My Care Group</b> tab.`,ok:`UI.tab==="coach"&&!UI.mode`,hint:`My Care Group is the first tab.`},
+  {t:"do",html:`Find the card <b>New households to confirm</b>. <b>Abena Koomson</b> lives in {ln}'s own Neighbor Group. Confirm her household.`,ok:`!IX.hh[V.a].pend&&!!IX.hh[V.a].conf&&IX.hh[V.a].ln==="l20"`,
+   bad:[{when:`IX.hh[V.a].pend&&IX.hh[V.a].pend.st==="no"`,msg:`That removed the household. Use "Not a household here" only when there is no such household. Touch "Start this lesson again" to try once more.`},{when:`!IX.hh[V.b].pend`,msg:`That was Yaw Badu's household. Abena Koomson's is the other one on the card. Touch Confirm beside her name.`}],
+   hint:`On the card, find the name Abena Koomson and touch the blue button Confirm under it.`},
+  {t:"ask",q:`Yaw Badu was recorded by {ln}, but the location is in Neighbor Group {og}, whose Leader Neighbor is {other}. What should the Trainer do?`,opts:[`Leave the household with {ln}, who found it`,`Pass the household to {other}, in whose Neighbor Group it lies`,"Remove the household"],ans:1,why:"A household belongs to the Neighbor Group in which it lies, so that each Leader Neighbor visits homes close together."},
+  {t:"do",html:`Pass Yaw Badu's household to <b>{other}</b>.`,ok:`!IX.hh[V.b].pend&&IX.hh[V.b].ln===V.otherLn`,
+   bad:[{when:`!IX.hh[V.b].pend&&IX.hh[V.b].ln==="l20"`,msg:`That kept the household with {ln}. It lies in {other}'s Neighbor Group. Touch "Start this lesson again" to try once more.`},{when:`IX.hh[V.b].pend&&IX.hh[V.b].pend.st==="no"`,msg:`That removed the household. Touch "Start this lesson again" to try once more.`}],
+   hint:`Touch the blue button "Confirm and pass to {other}" under Yaw Badu's name.`}],
+ quiz:[
+  {q:`When should a Trainer use "Not a household here"?`,opts:["When the family is not at home","When there is no such household in that place","When the family has no adult aged 35 or older"],ans:1,why:"The button removes the household. Use it only when the entry is a mistake.",review:0},
+  {q:"A new household lies in another Trainer's Care Group area. Who places it?",opts:["The Leader Neighbor who found it","The Administrator","The clinic"],ans:1,why:"A Trainer can pass a household only between her own Leader Neighbors. Anything outside her area goes to the Administrator."}]},
+{id:"3.3",part:"3",title:"Observing a home visit (QIVC)",fmt:"Dialogue",mins:20},
+{id:"3.4",part:"3",title:"Observing a group lesson (QIVC)",fmt:"Dialogue",mins:10},
+{id:"3.5",part:"3",title:"Referrals",fmt:"Dialogue",mins:10},
+{id:"3.6",part:"3",title:"The household map and Results",fmt:"Questions",mins:5},
+{id:"3.7",part:"3",title:"Trainer check",fmt:"Check",mins:10},
+
+/* ---------------- Part 4 ---------------- */
+{id:"4.1",part:"4",title:"Screening day",fmt:"Dialogue",mins:15},
+{id:"4.2",part:"4",title:"Blood pressure re-checks",fmt:"Dialogue",mins:10},
+{id:"4.3",part:"4",title:"Quality of work",fmt:"Guided steps, then questions",mins:10},
+{id:"4.4",part:"4",title:"Reports",fmt:"Questions",mins:15},
+{id:"4.5",part:"4",title:"Care Groups compared",fmt:"Questions",mins:5},
+{id:"4.6",part:"4",title:"The census map",fmt:"Guided steps, then questions",mins:5,role:"pr1",
+ setup:`({me:me().name,cg:ngLnts().length,ng:PLAN.g.length})`,
+ steps:[
+  {t:"info",html:`<p>For this lesson you are <b>{me}</b>, a Promoter.</p>`},
+  {t:"do",html:`Touch the <b>Census map</b> tab.`,ok:`UI.tab==="cmap"&&!UI.mode`,hint:`Census map is the third tab.`},
+  {t:"info",html:`<p>Each square is a household recorded at the census. Read the two rows under the map.</p><p>The first row explains the colours of the squares: no patient, hypertension, diabetes, or both.</p><p>The second row lists the Care Group areas. Each has a boundary of its own colour and is served by one Trainer. The dashed outlines inside an area are its Neighbor Groups.</p>`},
+  {t:"ask",kind:"num",q:"Count the Care Group areas listed under the map. How many are there?",ans:`ngLnts().filter(t=>PLAN.g.some(g=>g.ca===t.id)).length`,why:"Each area is listed under the map with its colour and the name of its Trainer."},
+  {t:"ask",q:"What does a purple square mean?",opts:["A household with nobody at home","A household with both hypertension and diabetes","A household that refused the census"],ans:1,why:"Blue is hypertension, red is diabetes and purple is both. Green is a censused household with no patient."}],
+ quiz:[
+  {q:"Who can see the colours for hypertension and diabetes on the map?",opts:["Everyone who uses the Register","The Administrator, the Promoters and the clinic staff","Leader Neighbors and Trainers"],ans:1,why:"These colours show a health condition, so only the Administrator, the Promoters and the clinic staff see them. Leader Neighbors and Trainers see the visit schedule instead.",review:2},
+  {q:"What is a Neighbor Group?",opts:["A group of Trainers","The neighbouring households that one Leader Neighbor visits","All the households in the project"],ans:1,why:"One Leader Neighbor visits one Neighbor Group. Several Neighbor Groups make one Care Group area, served by one Trainer.",review:2}]},
+{id:"4.7",part:"4",title:"Promoter check",fmt:"Check",mins:10},
+
+/* ---------------- Part 5 ---------------- */
+{id:"5.1",part:"5",title:"Workers, sign-in names and PINs",fmt:"Reading, then questions",mins:10},
+{id:"5.2",part:"5",title:"Settings and the programme calendar",fmt:"Guided steps",mins:10},
+{id:"5.3",part:"5",title:"Census progress",fmt:"Questions",mins:5},
+{id:"5.4",part:"5",title:"The census map area",fmt:"Guided steps",mins:10},
+{id:"5.5",part:"5",title:"Setting the Neighbor Groups",fmt:"Guided steps",mins:15,role:"adm",
+ setup:`({n:PLAN.g.length})`,
+ steps:[
+  {t:"info",html:`<p>For this lesson you are the <b>Administrator</b>.</p><p>A Neighbor Group is the set of neighbouring households that one Leader Neighbor visits. The Register proposes the groups from the census locations, so that each has about the same number of adults aged 35 or older.</p><p>In the example the {n} groups are already fixed. You will unlock them, make a new proposal and fix it.</p>`},
+  {t:"do",html:`Touch the <b>Neighbor Groups</b> tab.`,ok:`UI.tab==="ngs"&&!UI.mode`,hint:`Neighbor Groups is among the tabs, after Census map. Slide the row of tabs sideways if you cannot see it.`},
+  {t:"do",html:`Scroll down to the card <b>1. Neighbor Groups</b> and touch <b>Change the Neighbor Groups</b>.`,ok:`!!UI.ng&&UI.ng.unlock==="ng"||PLAN.st==="draft"`,hint:`The card is below the map. Its only button is Change the Neighbor Groups.`},
+  {t:"do",html:`Fixed groups are protected by a password. In the example it is the word <b>example</b>. Type it and touch <b>Unlock</b>.`,ok:`PLAN.st==="draft"`,hint:`Type the word example in the box, in small letters, then touch Unlock. In real use this is the Administrator's own sign-in PIN.`},
+  {t:"do",html:`Set <b>Balance by</b> to <b>adults aged 35 or older</b> and touch <b>Set Neighbor Groups again (reshuffle)</b>.`,ok:`A==="ngset"&&PLAN.by==="adults"`,bad:[{when:`A==="ngset"&&PLAN.by!=="adults"`,msg:`The groups were set, but balanced by households. Choose "adults aged 35 or older" in the Balance by box and touch the button again.`}],partial:`A!=="ngset"&&A!=="ngfix"&&A!=="ngrevert"`,hint:`In card 1, open the Balance by box and choose adults aged 35 or older. Then touch the button beside it.`},
+  {t:"ask",kind:"num",q:"Read the line under the button. What is the largest number of adults aged 35 or older in any one group?",ans:`(()=>{const m=ngMem();return Math.max(...PLAN.g.map(g=>m.get(g.id).a))})()`,why:`The line reads "Adults aged 35 or older in a group: X to Y". The second number, Y, is the largest.`},
+  {t:"info",html:`<p>Each touch of the button gives a different proposal. To move a single household to the group next door, touch its square on the map and use the <b>Move to</b> box that appears under the map.</p><p>Now read the blue note in card 1. It says how many households would move to a different Leader Neighbor, and between whom. Their visit history and open referrals move with them.</p>`},
+  {t:"do",html:`Touch <b>Fix Neighbor Groups</b>.`,ok:`PLAN.st==="fixed"&&A==="ngfix"`,bad:[{when:`A==="ngrevert"`,msg:`That cancelled the changes and brought back the earlier groups. Touch "Start this lesson again" to try once more.`}],hint:`Fix Neighbor Groups is the blue button under the note in card 1.`}],
+ quiz:[
+  {q:"When is the best time to fix the Neighbor Groups?",opts:["After the Leader Neighbors have been visiting for some months","After the census, before the Leader Neighbors are chosen","Before the census"],ans:1,why:"The groups are made from census locations. Changing them after Leader Neighbors are at work moves households from one Leader Neighbor to another.",review:6},
+  {q:"Who can change the Neighbor Groups after they are fixed?",opts:["Any Trainer","Only the Administrator, after entering the sign-in PIN again","Nobody"],ans:1,why:"The Administrator unlocks the groups with the PIN. The Register records who changed them and when.",review:3},
+  {q:"What does the Register balance when it proposes the groups?",opts:["The number of adults aged 35 or older in each group","The number of children in each group","The distance to the clinic"],ans:0,why:"Adults aged 35 or older are the people the project screens and follows, so their number decides a Leader Neighbor's workload.",review:0}]},
+{id:"5.6",part:"5",title:"Care Group areas",fmt:"Guided steps",mins:10,role:"adm",
+ setup:`({n:PLAN.g.length,k:ngLnts().length})`,
+ steps:[
+  {t:"info",html:`<p>A Care Group area is the set of Neighbor Groups served by one Trainer. In the example, {n} Neighbor Groups are shared among {k} Trainers.</p>`},
+  {t:"do",html:`Touch the <b>Neighbor Groups</b> tab, then in card <b>2. Care Group areas</b> touch <b>Change the Care Group boundaries</b>.`,ok:`!!UI.ng&&UI.ng.unlock==="ca"||PLAN.cst==="draft"`,partial:`UI.tab==="ngs"`,hint:`Card 2 is below card 1. Its button is Change the Care Group boundaries.`},
+  {t:"do",html:`Type the password <b>example</b> and touch <b>Unlock</b>.`,ok:`PLAN.cst==="draft"`,hint:`Type the word example in the box, then touch Unlock.`},
+  {t:"do",html:`Touch <b>Suggest areas</b>.`,ok:`A==="ngsuggest"`,hint:`Suggest areas is the first button in card 2. It proposes one joined-up area for each Trainer.`},
+  {t:"do",html:`Now build part of an area by hand. On the map, touch <b>two Neighbor Groups</b> that lie next to each other. A selected group turns dark.`,ok:`!!UI.ng&&UI.ng.sel.size>=2`,hint:`Scroll up to the map. Zoom in with + until the groups are easy to tell apart, then touch an empty spot inside one outline, and inside the one beside it.`},
+  {t:"do",html:`In card 2, choose a <b>Trainer</b>, touch a <b>boundary colour</b>, and touch <b>Assign LNT</b>.`,ok:`A==="ngassign"&&UI.ng.sel.size===0`,partial:`A!=="ngfixca"&&A!=="ngsuggest"&&A!=="ngrevert"`,hint:`Card 2 shows "Selected: 2". Under it, open the Trainer box and choose a name, touch one of the round colour buttons, then touch Assign LNT.`},
+  {t:"ask",q:`In the table of areas, one area may now show "No: in separate pieces" under Joined up. What does that mean?`,opts:["The Trainer has too many Leader Neighbors","The Neighbor Groups of that area do not all touch each other, so the Trainer's area is split","The area has no households"],ans:1,why:"An area works best when its Neighbor Groups are neighbours. If your change split an area, touch more groups and assign them until every area is joined up."},
+  {t:"do",html:`Read the note about Leader Neighbors who would move to a different Care Group. Then touch <b>Fix Care Group Boundaries</b>.`,ok:`PLAN.cst==="fixed"&&A==="ngfixca"`,bad:[{when:`A==="ngrevert"`,msg:`That cancelled the changes. Touch "Start this lesson again" to try once more.`}],hint:`Fix Care Group Boundaries is the blue button at the foot of card 2.`}],
+ quiz:[
+  {q:"What does one Care Group area contain?",opts:["The Neighbor Groups served by one Trainer","All the households of one Leader Neighbor","One household"],ans:0,why:"Several Neighbor Groups, each with its Leader Neighbor, make up the area of one Trainer.",review:0},
+  {q:"What does Suggest areas do?",opts:["It fixes the areas at once","It proposes one joined-up area for each Trainer, which you can then adjust","It deletes the Neighbor Groups"],ans:1,why:"The proposal is a starting point. Nothing is fixed until you touch Fix Care Group Boundaries.",review:3}]},
+{id:"5.7",part:"5",title:"Recording the Leader Neighbors",fmt:"Guided steps, then questions",mins:10},
+{id:"5.8",part:"5",title:"Changes after fixing",fmt:"Guided steps",mins:10},
+{id:"5.9",part:"5",title:"Administrator check",fmt:"Check",mins:10},
+
+/* ---------------- Clinic ---------------- */
+{id:"C.0",part:"C",title:"What the community team does",fmt:"Reading, then questions",mins:10,role:"cl",
+ steps:[
+  {t:"info",html:`<p>Clinic staff meet the project's work mainly through referrals. This lesson explains who sends them.</p><p>A <b>Leader Neighbor</b> is a volunteer who visits the households of her own Neighbor Group, about 26 homes close to where she lives. She measures blood pressure, asks about danger signs and medicines, counsels with picture pages, and refers people to the clinic. She leads a monthly group lesson for patients and adults at risk.</p><p>She visits households with a patient or an adult at risk every month, and the others for screening about three times a year. She never advises a person to start aspirin or any other medicine. That is the clinician's decision.</p>`},
+  {t:"info",html:`<p>A <b>Leader Neighbor Trainer</b> supports the Leader Neighbors of one Care Group, about seven of them. She observes their visits and lessons with a checklist, follows up people who were referred and have not gone, and confirms new households.</p><p>A <b>Promoter</b>, a Community Health Officer, supervises the Trainers. She tests blood sugar by fingerstick on screening days, re-checks raised blood pressure readings, and reads the project's reports.</p>`},
+  {t:"info",html:`<p>When a Leader Neighbor or a Promoter refers a person, the referral appears on your <b>Referrals</b> tab. When you record the visit with <b>Clinic entry</b>, the Leader Neighbor sees the result at her next sync, and the referral is closed.</p><p>If you would like to see their work in detail, you can add the full lessons for Leader Neighbors, Trainers and Promoters from the list of lessons. They are optional for clinic staff.</p>`}],
+ quiz:[
+  {q:"Who measures blood pressure at home and refers people to the clinic?",opts:["The Administrator","The Leader Neighbor","The Enumerator"],ans:1,why:"Leader Neighbors visit homes, measure blood pressure and refer.",review:0},
+  {q:"A patient says her Leader Neighbor told her to start taking aspirin. Is that part of the Leader Neighbor's role?",opts:["Yes","No: starting any medicine is the clinician's decision"],ans:1,why:"Leader Neighbors never advise starting aspirin or any other medicine.",review:0},
+  {q:"Who tests blood sugar by fingerstick on screening days?",opts:["The Leader Neighbor","The Promoter (Community Health Officer)","The Trainer"],ans:1,why:"Fingerstick blood sugar is done by the Promoter.",review:1},
+  {q:"How does the Leader Neighbor learn that a referred person came to the clinic?",opts:["The patient must tell her","You record the visit with Clinic entry, and she sees it after her next sync","She telephones the clinic"],ans:1,why:"Your Clinic entry closes the referral and reaches the Leader Neighbor's tablet at the next sync.",review:2}]},
+{id:"C.1",part:"C",title:"A referred patient at the clinic",fmt:"Dialogue",mins:15},
+{id:"C.2",part:"C",title:"The Patients list",fmt:"Guided steps, then questions",mins:10,role:"cl",
+ setup:`(()=>{const ps=S.p.filter(p=>alive(p)&&inCare(p)&&(IX.w[IX.hh[p.hh].ln]||{}).role==="ln");const p=ps[7],w=IX.w[IX.hh[p.hh].ln],t=IX.w[w.lnt];const others=S.w.filter(x=>x.role==="ln"&&x.id!==w.id).slice(3,5).map(x=>x.name);
+   return {pid:p.id,name:p.name,sur:p.name.split(" ").pop(),ln:w.name,lnt:t.name,o1:others[0],o2:others[1]}})()`,
+ steps:[
+  {t:"info",html:`<p>For this lesson you are a member of the <b>clinic staff</b>.</p>`},
+  {t:"do",html:`Touch the <b>Patients</b> tab.`,ok:`UI.tab==="patients"&&!UI.mode`,hint:`Patients is the second tab.`},
+  {t:"info",html:`<p>The list shows everyone on the register with hypertension or diabetes, or a past stroke or heart attack. Those whose review date is earliest come first. A review date that has passed is marked.</p>`},
+  {t:"do",html:`Search for <b>{name}</b>.`,ok:`UI.q.trim().length>=3&&V.name.toLowerCase().includes(UI.q.trim().toLowerCase())`,hint:`Type the name, or part of it, in the box "Search any adult by name".`},
+  {t:"ask",q:`Read the row for {name}. Who is the Leader Neighbor?`,dyn:`(()=>{const o=[V.o1,V.ln,V.o2];return {opts:o,ans:1}})()`,why:"The second column of the list shows the Leader Neighbor, with the Trainer under the name."},
+  {t:"do",html:`Touch <b>Clinic entry</b> on the row of {name}.`,ok:`UI.mode==="clinic"&&UI.F&&UI.F.pid===V.pid`,bad:[{when:`UI.mode==="clinic"&&UI.F&&UI.F.pid!==V.pid`,msg:`That opened another patient. Touch ‹ Cancel and choose {name}.`}],hint:`Clinic entry is the button in the last column of the row.`},
+  {t:"info",html:`<p>This page is where the clinic records the blood pressure, a laboratory test, the diagnosis, the medicines and the next review date. The line under the name shows the person's Leader Neighbor and Trainer.</p><p>The lesson "A referred patient at the clinic" goes through this page. For now, touch <b>‹ Cancel</b>.</p>`}],
+ quiz:[
+  {q:"Which patients appear first in the Patients list?",opts:["Those with the earliest review dates","The oldest","Those who live nearest"],ans:0,why:"The list is sorted by review date, earliest first, so that people overdue for review are seen first.",review:2},
+  {q:"Where can you see a patient's Leader Neighbor and Trainer?",opts:["Only by asking the Administrator","In the Patients list, on the person's page and on the Clinic entry page","Nowhere"],ans:1,why:"All three places show the Leader Neighbor and the Trainer.",review:6}]},
+{id:"C.3",part:"C",title:"Referrals, the census map and Reports",fmt:"Questions",mins:10},
+
+/* ---------------- Enumerators ---------------- */
+{id:"E.1",part:"E",title:"At the door",fmt:"Dialogue",mins:10,role:"e1",
+ steps:[
+  {t:"info",html:`<p>For this lesson you are one of a pair of <b>Enumerators</b>. One of you asks and measures, the other types.</p>`},
+  {t:"do",html:`Touch <b>Start a new household</b>.`,ok:`UI.mode==="cz"&&UI.F&&UI.F.step==="arrive"`,partial:`UI.tab==="census"&&!UI.mode`,hint:`Start a new household is the large button on the Census tab.`},
+  {t:"info",html:`<p>At the door, before you knock, you record the location with the button <b>Record the location of this house</b>. In this training the tablet may not be able to give a location, so you will describe the place instead. Always describe it: many houses share one compound.</p>`},
+  {t:"do",auto:false,chat:[["narr","The house has a blue gate behind the mosque. It is the second door on the left."],["narr","You knock. A girl of about ten opens the door."],["you","Good afternoon. Is your mother or father at home?"],["them","No. My mother is at the market. She comes back this evening."]],
+   html:`Describe the place, and record what you found. Then touch <b>Check my work</b>.`,ok:`UI.F&&UI.F.lm.trim().length>=8&&UI.F.out==="kids"`,
+   bad:[{when:`UI.F&&UI.F.out==="cb"`,msg:`Somebody is home: a child. Choose "Only children are home", so that the reason is recorded.`},{when:`UI.F&&UI.F.out==="home"`,msg:`A child of ten is not an adult. An adult is a person aged 18 or older who lives here. Choose "Only children are home".`},{when:`UI.F&&UI.F.out==="kids"&&UI.F.lm.trim().length<8`,msg:`Now describe the place in the first box, for example: Blue gate behind the mosque, second door on the left.`}],
+   hint:`In the box "Describe the place", type: Blue gate behind the mosque, second door on the left. Under "What did you find?", touch "Only children are home".`},
+  {t:"info",html:`<p>Read the green instruction that has appeared: do not ask a child any of the questions, and do not go inside. Ask only when an adult will be home.</p>`},
+  {t:"do",html:`Type <b>This evening</b> under <b>Best time to come back</b>, and touch <b>Save</b>.`,ok:`UI.mode!=="cz"&&S.hh.some(h=>h.ln===UI.who&&h.cen&&h.cen.st==="cb"&&h.cen.why==="kids"&&h.cen.d===TODAY)`,partial:`UI.mode==="cz"&&A!=="cznext"`,hint:`The box "Best time to come back" is near the end of the card. The Save button is under it.`},
+  {t:"do",html:`The house is now on your list of call-backs. Touch the <b>Call-backs</b> tab to see it.`,ok:`UI.tab==="callbacks"&&!UI.mode`,hint:`Call-backs is the second tab.`}],
+ quiz:[
+  {q:"Only a child of ten is at home. What do you do?",opts:["Ask the child the questions","Ask only when an adult will be home, record a call-back and leave","Go inside and wait"],ans:1,why:"A child is never asked the questions, and you do not go inside. The house goes to your Call-backs list.",review:4},
+  {q:"Who counts as an adult who can answer for the household?",opts:["Anyone who opens the door","A person aged 18 or older who lives there","A visiting relative"],ans:1,why:"A visitor, or a house help who does not live there, cannot answer for the household.",review:3},
+  {q:"Why do you describe the place even when the tablet has recorded the location?",opts:["Because the tablet is often wrong by many kilometres","Because many houses share one compound, and the Leader Neighbor must find the right door","It is not needed"],ans:1,why:"The location shows the compound. Your words show which door.",review:2}]},
+{id:"E.2",part:"E",title:"Interviewing each adult",fmt:"Dialogue",mins:20},
+{id:"E.3",part:"E",title:"Call-backs, refusals and empty houses",fmt:"Guided steps",mins:10},
+];
