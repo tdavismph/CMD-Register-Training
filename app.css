@@ -92,3 +92,6 @@ tr.me td{background:var(--soft);font-weight:800}
 }
 .mock{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:8px;padding:8px 12px;margin:0 0 8px;background:var(--bg);display:flex;flex-direction:column}
 .mock b{font-size:15px} .mock span{font-size:13px;color:var(--muted);font-weight:600}
+.mock.tabs{flex-direction:row;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.mock.tabs span{font-size:14px;font-weight:700;color:var(--muted);padding:3px 0}
+.mock.tabs span.hi{color:var(--ink);background:var(--soft);border:2px solid var(--accent);border-radius:8px;padding:3px 10px}
