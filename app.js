@@ -32,6 +32,7 @@ const R={ok:true,
     for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,250));try{const w=f.contentWindow;if(w.__old)continue;if(w.eval('typeof S!=="undefined"&&typeof UI!=="undefined"&&S.hh.length>0&&!!IX.w[UI.who]&&typeof PLAN!=="undefined"&&PLAN.g.length>0')){R.hook();return true;}}catch(e){if(e&&e.name==="SecurityError"){R.ok=false;break;}}}
     regMsg(R.ok?"The Register did not open. Check the connection and touch \"Start this lesson again\".":"This page cannot see into the Register here. The training works when both are opened from the project's website.");return false;},
   role(id){return R.ev('(()=>{const s=document.getElementById("role");s.value='+JSON.stringify(id)+';s.dispatchEvent(new Event("change",{bubbles:true}));return UI.who})()');},
+  show(sel){try{const d=FR().contentWindow.document,e=d.querySelector(sel);if(!e)return false;e.scrollIntoView({block:"center",behavior:"smooth"});const o=e.style.outline,f=e.style.outlineOffset;e.style.outline="4px solid #e39b2d";e.style.outlineOffset="3px";setTimeout(()=>{try{e.style.outline=o;e.style.outlineOffset=f;}catch(x){}},2600);return true;}catch(e){return false;}},
   hook(){try{const d=FR().contentWindow.document;if(d.__hooked)return;d.__hooked=1;d.addEventListener("click",onRegClick,true);}catch(e){}}};
 function regMsg(t){const e=$("#regmsg");e.textContent=t||"";e.style.display=t?"block":"none";}
 
@@ -47,7 +48,7 @@ async function startLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l||!built(
 function enter(i){RUN.i=i;RUN.miss=0;RUN.A="";RUN.fb=null;RUN.sel=null;RUN.tries=0;const s=RUN.steps[i];
   if(!s){RUN.state="quiz";RUN.qi=0;return enterQ();}
   RUN.state=s.t;if(s.t==="ask"){RUN.q=prepQ(s);}
-  render();watch();}
+  render();watch();if(s.t==="do"&&s.show)setTimeout(()=>{if(RUN&&RUN.steps[RUN.i]===s)R.show(s.show);},350);}
 function prepQ(s){let q=Object.assign({},s);if(s.dyn){const d=R.ev(s.dyn,RUN.V)||{opts:[],ans:0};q.opts=d.opts;q.ans=d.ans;}if(s.kind==="num")q.num=+R.ev(s.ans,RUN.V);return q;}
 function enterQ(){const qs=RUN.l.quiz||[];if(RUN.qi>=qs.length)return finish();RUN.q=prepQ(qs[RUN.qi]);RUN.fb=null;RUN.sel=null;RUN.tries=0;RUN.state="quizq";render();}
 function watch(){clearInterval(pollT);const s=RUN.steps[RUN.i];if(!s||s.t!=="do"||s.auto===false)return;
@@ -144,7 +145,7 @@ function vLesson(){if(!RUN)return vMap();const l=RUN.l,P=PARTS[l.part],n=(RUN.st
   if(s.t==="ask")return o+qHtml(RUN.q,false);
   o+='<div class="task"><div class="small muted">In the Register:</div><div class="do">'+fill(s.html,RUN.V)+"</div>"+fbHtml();
   if(RUN.fb&&RUN.fb.good)o+='<div class="row"><button class="pri" data-act="next">Continue</button></div>';
-  else if(s.auto===false)o+='<div class="row"><button class="pri" data-act="check">Check my work</button></div>';
+  else o+='<div class="row">'+(s.auto===false?'<button class="pri" data-act="check">Check my work</button>':"")+(s.show?'<button data-act="showme">Show me where</button>':"")+"</div>";
   return o+"</div>";}
 function boardRows(){if(AUTH&&V0.board)return {real:true,rows:V0.board.map(b=>({name:b.name,role:b.role,pts:b.pts,n:b.lessons,me:b.me}))};
   const m=maxAll(),rows=DEMO.map(d=>({name:d[0],role:d[1],pts:Math.round(d[2]*m/5)*5,n:Math.max(1,Math.round(d[2]*LESSONS.filter(built).length))}));
@@ -174,6 +175,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(A==="next")return next();if(A==="check")return judge(true);
   if(A==="answer"){if(RUN.q.kind!=="num"&&(RUN.sel==null||(RUN.q.multi&&!RUN.sel.length)))return;return answer();}
   if(A==="skipq")return skipQ();
+  if(A==="showme"){const s=RUN&&RUN.steps[RUN.i];if(s&&s.show&&!R.show(s.show))regMsg("That part is not on the Register's screen yet. Follow the directions step by step.");else regMsg("");return;}
   if(A==="review"){RUN.review=+d.i;return render();}
   if(A==="opt"){ST.opt=!ST.opt;save();return render();}
   if(A==="signin")return signIn();if(A==="signout")return signOut();
