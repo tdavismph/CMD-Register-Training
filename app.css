@@ -90,3 +90,5 @@ tr.me td{background:var(--soft);font-weight:800}
   #shell{flex-direction:column} #left{width:100%!important;height:52%;min-width:0} #bar{display:none} #right{height:48%;flex:none;border-top:3px solid var(--line)}
   body.reg #left{height:26%} body.reg #right{height:74%} #swap{display:inline-block}
 }
+.mock{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:8px;padding:8px 12px;margin:0 0 8px;background:var(--bg);display:flex;flex-direction:column}
+.mock b{font-size:15px} .mock span{font-size:13px;color:var(--muted);font-weight:600}
