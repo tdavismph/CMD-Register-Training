@@ -23,7 +23,7 @@ const DANGER="a severe headache, chest pain, breathlessness, a sudden change in 
 const LESSONS=[
 /* ---------------- Part 1 ---------------- */
 {id:"1.1",part:"1",title:"How this manual works",fmt:"Guided steps",mins:5,role:"l20",
- setup:`(()=>{const h=IX.lnH.l20[3];return {hid:h.id,head:h.head,no:h.no,sur:h.head.split(" ").pop(),me:me().name}})()`,
+ setup:`(()=>{const h=IX.lnH.l20[13];return {hid:h.id,head:h.head,no:h.no,sur:h.head.split(" ").pop(),me:me().name}})()`,
  steps:[
   {t:"info",html:`<p>The directions are on this side. The Register is on the other side, and it is the real Register, working on example data.</p><p>Drag the grey bar between the two sides to make either one wider.</p><p>For practice you are signed in as <b>{me}</b>, a Leader Neighbor in the example data. Nothing you enter during the training reaches the project's real records.</p>`},
   {t:"info",html:`<p><b>How your score works.</b> Each task in the Register is worth 10 points when you do it right the first time. Each wrong try takes 3 points off that task, down to 2. A wrong try is never the end: the manual explains what to do, and you try again.</p><p>Each lesson ends with a few questions. A right first answer earns 10 points and a right second answer 5.</p><p>A finished lesson earns one, two or three stars. You may repeat any lesson, and your best result is the one kept.</p>`},
@@ -114,7 +114,7 @@ const LESSONS=[
 
 {id:"2.3",part:"2",title:"A raised reading",fmt:"Dialogue",mins:10},
 {id:"2.4",part:"2",title:"Danger signs and very high readings",fmt:"Dialogue",mins:10},
-{id:"2.5",part:"2",title:"Visiting a person on treatment",fmt:"Dialogue",mins:15},
+{id:"2.5",part:"2",title:"Visiting a person on treatment",fmt:"Dialogue",mins:20},
 {id:"2.6",part:"2",title:"Following up a referral",fmt:"Dialogue",mins:10},
 {id:"2.7",part:"2",title:"Counselling pages",fmt:"Guided steps",mins:10},
 {id:"2.8",part:"2",title:"The group lesson",fmt:"Guided steps",mins:10},
