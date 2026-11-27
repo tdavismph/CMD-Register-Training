@@ -2,6 +2,18 @@
 -- Run once in the Supabase SQL editor of the cmd-register project (the same project the Register uses). It can be run again without harm.
 -- It adds one table and four functions and changes nothing that exists. A learner signs in with the same sign-in name and PIN as in the Register.
 
+-- Guard: stop at once if this is the CBIO+ MCH Register's database (project cbio-home-visit-register) and not the CMD Register's (project cmd-register).
+do $guard$
+declare n bigint := 0;
+begin
+  if to_regclass('public.cbio_workers') is not null then
+    execute 'select count(*) from public.cbio_workers' into n;
+    if n > 0 then
+      raise exception 'WRONG PROJECT: this database holds the CBIO+ MCH Register (cbio_workers has % rows). This script is for the CMD Register. Nothing was changed. Open the Supabase project "cmd-register" and run it there.', n;
+    end if;
+  end if;
+end $guard$;
+
 create table if not exists public.cmd_training (
   worker_id text not null,
   lesson    text not null,
