@@ -16,10 +16,11 @@ const V0={view:"home",cur:null,msg:"",board:null,team:null};
 const built=l=>!!l.steps;
 const myParts=()=>{const r=ROLES[ST.role];return r.parts.concat(ST.opt&&r.optional?r.optional:[]);};
 const myLessons=()=>LESSONS.filter(l=>myParts().includes(l.part));
-const lesMax=l=>10*(l.steps.filter(s=>s.t!=="info").length+(l.quiz||[]).length);   // the most a lesson can give (steps left out for a learner lower it a little)
+const lesMax=l=>10*(l.steps.reduce((n,s)=>n+(s.t==="info"?0:s.w||(s.t==="task"?2:1)),0)+(l.quiz||[]).length);   // the most a lesson can give (steps left out for a learner lower it a little)
 const total=()=>Object.values(ST.done).reduce((a,d)=>a+d.pts,0);
 const stars=p=>p>=90?3:p>=70?2:1;
 const starHtml=n=>'<span class="stars" aria-label="'+n+' of 3 stars">'+"★".repeat(n)+"<i>"+"★".repeat(3-n)+"</i></span>";
+const fillRaw=(t,V)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>V&&V[k]!=null?V[k]:m);
 const fill=(t,V)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>V&&V[k]!=null?esc(V[k]):m);
 
 /* ---------- the Register in the other pane ---------- */
@@ -47,21 +48,23 @@ async function startLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l||!built(
   RUN.steps=l.steps.filter(s=>!s.when||R.ev(s.when,RUN.V));enter(0);}
 function enter(i){RUN.i=i;RUN.miss=0;RUN.A="";RUN.fb=null;RUN.sel=null;RUN.tries=0;const s=RUN.steps[i];
   if(!s){RUN.state="quiz";RUN.qi=0;return enterQ();}
-  RUN.state=s.t;if(s.t==="ask"){RUN.q=prepQ(s);}
-  render();watch();if(s.t==="do"&&s.show)setTimeout(()=>{if(RUN&&RUN.steps[RUN.i]===s)R.show(s.show);},350);}
+  RUN.state=s.t==="task"?"do":s.t;if(s.t==="ask"){RUN.q=prepQ(s);}if(s.pre){const r=R.ev(s.pre,RUN.V);if(r&&typeof r==="object")Object.assign(RUN.V,JSON.parse(JSON.stringify(r)));}
+  render();watch();if(s.t==="do"&&s.show)setTimeout(()=>{if(RUN&&RUN.steps[RUN.i]===s)R.show(fillRaw(s.show,RUN.V));},350);}
 function prepQ(s){let q=Object.assign({},s);if(s.dyn){const d=R.ev(s.dyn,RUN.V)||{opts:[],ans:0};q.opts=d.opts;q.ans=d.ans;}if(s.kind==="num")q.num=+R.ev(s.ans,RUN.V);return q;}
 function enterQ(){const qs=RUN.l.quiz||[];if(RUN.qi>=qs.length)return finish();RUN.q=prepQ(qs[RUN.qi]);RUN.fb=null;RUN.sel=null;RUN.tries=0;RUN.state="quizq";render();}
-function watch(){clearInterval(pollT);const s=RUN.steps[RUN.i];if(!s||s.t!=="do"||s.auto===false)return;
+const isAuto=s=>s.t==="do"&&s.auto!==false;   // a task from start to finish is always checked with the button
+const wOf=s=>s.w||(s.t==="task"?2:1);
+function watch(){clearInterval(pollT);const s=RUN.steps[RUN.i];if(!s||!isAuto(s))return;
   pollT=setInterval(()=>{if(!RUN||RUN.fb&&RUN.fb.good)return clearInterval(pollT);if(R.ev(s.ok,RUN.V,RUN.A)===true)good();},450);}
 function onRegClick(e){if(!RUN)return;const t=e.target,b=t.closest&&t.closest("button,a,[data-hh],[data-pid]");if(b&&b.dataset&&b.dataset.act)RUN.A=b.dataset.act;
-  const s=RUN.steps&&RUN.steps[RUN.i];if(!s||s.t!=="do"||s.auto===false||RUN.state!=="do"||(RUN.fb&&RUN.fb.good))return;
+  const s=RUN.steps&&RUN.steps[RUN.i];if(!s||!isAuto(s)||RUN.state!=="do"||(RUN.fb&&RUN.fb.good))return;
   if(t.closest&&t.closest("input,select,textarea,canvas,label,option,.mapbtn,summary"))return;   // typing, moving the map and reading notes are never counted as wrong
   if(!b)return;const my=++seq,i=RUN.i;setTimeout(()=>{if(!RUN||RUN.i!==i||my!==seq||(RUN.fb&&RUN.fb.good))return;judge(false);},420);}
 function judge(byButton){const s=RUN.steps[RUN.i];if(R.ev(s.ok,RUN.V,RUN.A)===true)return good();
   for(const b of s.bad||[])if(R.ev(b.when,RUN.V,RUN.A)===true)return wrong(b.msg);
   if(!byButton&&s.partial&&R.ev(s.partial,RUN.V,RUN.A)===true)return;
-  wrong(s.hint);}
-function good(){clearInterval(pollT);const p=Math.max(2,10-3*RUN.miss);RUN.pts+=p;RUN.max+=10;RUN.streak=RUN.miss?0:RUN.streak+1;
+  wrong(Array.isArray(s.hint)?s.hint[Math.min(RUN.miss,s.hint.length-1)]:s.hint);}
+function good(){clearInterval(pollT);const w=wOf(RUN.steps[RUN.i]),p=Math.max(2,10-3*RUN.miss)*w;RUN.pts+=p;RUN.max+=10*w;RUN.streak=RUN.miss?0:RUN.streak+1;
   RUN.fb={good:true,t:PRAISE[(RUN.i+RUN.streak)%PRAISE.length],sub:"+"+p+" points"+(RUN.miss?" (after "+(RUN.miss+1)+" tries)":"")+(RUN.streak>=3?" · "+RUN.streak+" in a row":"")};render();}
 function wrong(msg){RUN.miss++;RUN.streak=0;RUN.fb={good:false,t:"Not yet.",sub:fill(msg||"Try again.",RUN.V)};render();}
 /* questions: full points for a right first answer, half for a right second answer */
@@ -116,7 +119,7 @@ function vMap(){const ls=myLessons(),b=ls.filter(built),d=b.filter(l=>ST.done[l.
     LESSONS.filter(l=>l.part===p).map(l=>{const dn=ST.done[l.id],pc=dn?Math.round(100*dn.pts/dn.max):0;return '<button class="les" data-lesson="'+l.id+'"'+(built(l)?"":" disabled")+'><span class="no">'+l.id+'</span><span class="t">'+esc(l.title)+'</span><span class="f">'+(built(l)?esc(l.fmt)+" · "+l.mins+" min":"being written")+"</span>"+(dn?starHtml(stars(pc))+'<span class="small" style="font-weight:800;width:44px;text-align:right">'+pc+"%</span>":'<span style="width:44px"></span>')+"</button>";}).join("")+"</div>";}
   if(r.optional)o+='<div class="card"><h2>The community team\'s own lessons</h2><p class="small">Clinic staff may also take the full lessons for Leader Neighbors, Trainers and Promoters. They are optional and count toward your score only if you choose them.</p><div class="row"><button data-act="opt">'+(ST.opt?"Remove the optional lessons":"Add the optional lessons (Parts 2, 3 and 4)")+"</button></div></div>";
   o+='<p class="small muted">The Register also has optional parts for tuberculosis and HIV. They are not taught in this version of the training.</p>';return o;}
-function chatHtml(){const out=[];RUN.steps.forEach((s,i)=>{if(i>RUN.i||!s.chat)return;for(const c of s.chat)out.push('<div class="msg '+c[0]+(i<RUN.i?" old":"")+'">'+(c[0]==="you"?"<small>You</small>":c[0]==="them"?"<small>"+esc(RUN.V.first||RUN.l.them||"Reply")+"</small>":"")+fill(c[1],RUN.V)+"</div>");});
+function chatHtml(){const out=[];RUN.steps.forEach((s,i)=>{if(i>RUN.i||!s.chat)return;for(const c of s.chat)out.push('<div class="msg '+c[0]+(i<RUN.i?" old":"")+'">'+(c[0]==="you"?"<small>You</small>":c[0]==="them"?"<small>"+fill(c[2]||"{first}",RUN.V).replace("{first}","Reply")+"</small>":"")+fill(c[1],RUN.V)+"</div>");});
   return out.length?'<div class="chat" aria-label="Conversation">'+out.join("")+"</div>":"";}
 function fbHtml(){const f=RUN.fb;if(!f)return"";return '<div class="fb '+(f.good?"good":"bad")+'" role="status"><b class="big">'+esc(f.t)+"</b>"+f.sub+"</div>";}
 function qHtml(q,inQuiz){const f=RUN.fb,done=f&&f.done,L="ABCDEFGH";let o='<div class="task"><div class="do">'+fill(q.q,RUN.V)+"</div>";
@@ -143,9 +146,9 @@ function vLesson(){if(!RUN)return vMap();const l=RUN.l,P=PARTS[l.part],n=(RUN.st
   const s=RUN.steps[RUN.i];o+=chatHtml();
   if(s.t==="info")return o+'<div class="card">'+fill(s.html,RUN.V)+'</div><div class="row"><button class="pri" data-act="next">Continue</button></div>';
   if(s.t==="ask")return o+qHtml(RUN.q,false);
-  o+='<div class="task"><div class="small muted">In the Register:</div><div class="do">'+fill(s.html,RUN.V)+"</div>"+fbHtml();
+  o+=s.t==="task"?'<div class="task turn"><div class="small" style="font-weight:800;color:var(--accent)">Your turn, from start to finish. No step-by-step help this time. Worth '+10*wOf(s)+' points.</div><div class="do" style="font-weight:600">'+fill(s.html,RUN.V)+"</div>"+fbHtml():'<div class="task"><div class="small muted">In the Register:</div><div class="do">'+fill(s.html,RUN.V)+"</div>"+fbHtml();
   if(RUN.fb&&RUN.fb.good)o+='<div class="row"><button class="pri" data-act="next">Continue</button></div>';
-  else o+='<div class="row">'+(s.auto===false?'<button class="pri" data-act="check">Check my work</button>':"")+(s.show?'<button data-act="showme">Show me where</button>':"")+"</div>";
+  else o+='<div class="row">'+(!isAuto(s)?'<button class="pri" data-act="check">Check my work</button>':"")+(s.show?'<button data-act="showme">Show me where</button>':"")+"</div>";
   return o+"</div>";}
 function boardRows(){if(AUTH&&V0.board)return {real:true,rows:V0.board.map(b=>({name:b.name,role:b.role,pts:b.pts,n:b.lessons,me:b.me}))};
   const m=maxAll(),rows=DEMO.map(d=>({name:d[0],role:d[1],pts:Math.round(d[2]*m/5)*5,n:Math.max(1,Math.round(d[2]*LESSONS.filter(built).length))}));
@@ -175,7 +178,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(A==="next")return next();if(A==="check")return judge(true);
   if(A==="answer"){if(RUN.q.kind!=="num"&&(RUN.sel==null||(RUN.q.multi&&!RUN.sel.length)))return;return answer();}
   if(A==="skipq")return skipQ();
-  if(A==="showme"){const s=RUN&&RUN.steps[RUN.i];if(s&&s.show&&!R.show(s.show))regMsg("That part is not on the Register's screen yet. Follow the directions step by step.");else regMsg("");return;}
+  if(A==="showme"){const s=RUN&&RUN.steps[RUN.i];if(s&&s.show&&!R.show(fillRaw(s.show,RUN.V)))regMsg("That part is not on the Register's screen yet. Follow the directions step by step.");else regMsg("");return;}
   if(A==="review"){RUN.review=+d.i;return render();}
   if(A==="opt"){ST.opt=!ST.opt;save();return render();}
   if(A==="signin")return signIn();if(A==="signout")return signOut();

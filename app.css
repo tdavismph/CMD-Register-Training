@@ -95,3 +95,4 @@ tr.me td{background:var(--soft);font-weight:800}
 .mock.tabs{flex-direction:row;flex-wrap:wrap;gap:4px 14px;align-items:center}
 .mock.tabs span{font-size:14px;font-weight:700;color:var(--muted);padding:3px 0}
 .mock.tabs span.hi{color:var(--ink);background:var(--soft);border:2px solid var(--accent);border-radius:8px;padding:3px 10px}
+.task.turn{border-style:dashed;background:var(--soft)}
