@@ -9,4 +9,4 @@ An interactive training manual for the [CBIO Cardiometabolic Disease Register](h
 
 The manual must be served from the same site as the Register (tdavismph.github.io), because it reads the Register in the other pane. Turn on GitHub Pages for this repository (Settings, Pages, Deploy from a branch, main, root), then open https://tdavismph.github.io/CMD-Register-Training/.
 
-Status: All 50 lessons are built, including the KPC survey track (K.1 to K.4) for Enumerators, added with build 0.32 of the Register. The Register's optional tuberculosis and HIV parts are not taught in this version.
+Status: All 51 lessons are built, including the KPC survey track (K.1 to K.4) for Enumerators, added with build 0.32 of the Register. The Register's optional tuberculosis and HIV parts are not taught in this version.
