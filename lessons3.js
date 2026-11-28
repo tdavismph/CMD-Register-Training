@@ -14,10 +14,12 @@ const MORE3={
   {t:"ask",kind:"num",q:"Read the line under Priority supervision visits. How many are due in all?",ans:`+((/(\\d+) due in all/.exec(document.getElementById("app").innerText)||[0,0])[1])`,why:`The line reads "… due in all". If none is due it says so, and the answer is 0.`},
   {t:"ask",kind:"num",q:"How many Leader Neighbors are in the table?",ans:`lnsOf(me()).length`,why:"Each Leader Neighbor of your Care Group has one row."},
   {t:"do",k:"area:l20",html:`In the <b>Area</b> box, choose <b>{ln}</b>.`,ok:`UI.area==="l20"`,show:`#area`,hint:`The Area box is under the title. Open it and choose {ln}. The page then shows that Leader Neighbor alone.`},
-  {t:"do",k:"area:all",html:`Set the Area box back to <b>All</b>.`,ok:`UI.area==="all"`,show:`#area`,hint:`Open the Area box and choose All.`}],
+  {t:"do",k:"area:all",html:`Set the Area box back to <b>All</b>.`,ok:`UI.area==="all"`,show:`#area`,hint:`Open the Area box and choose All.`},
+  {t:"info",html:`<p>Scroll to the foot of the page, to <b>Group lesson and flipcharts</b>.</p><p>The box <b>This month's group lesson</b> shows the lesson that the Register has chosen from the programme month. Leave it as it is unless your Care Group is behind or ahead. If you choose another lesson, the choice holds for this month, and it reaches your Leader Neighbors when their tablets next have a connection to the internet. Their Today card, their Group lesson page and the follow-up page in their home visits then follow your choice.</p><p>Under the box, the button <b>Open this month's flipchart</b> opens the flipchart as its own page, and <b>All the flipcharts</b> lists all fourteen. A flipchart that is not on the flipchart site yet is shown as not available yet.</p>`}],
  quiz:[
   {q:"What does the Area box do?",opts:["It changes the map","It narrows the page to one Leader Neighbor, or back to all of them","It signs you out"],ans:1,why:"The Area box is on most of a Trainer's pages.",review:2},
-  {q:"What comes first on the My Care Group page?",opts:["The observations that are due, the most pressing first","The list of all households","The census"],ans:0,why:"Priority supervision visits tells the Trainer where to go first.",review:2}]},
+  {q:"What comes first on the My Care Group page?",opts:["The observations that are due, the most pressing first","The list of all households","The census"],ans:0,why:"Priority supervision visits tells the Trainer where to go first.",review:2},
+  {q:"Your Care Group missed last month's lesson, so this month you want to teach it. What do you do?",opts:["Nothing can be done","Choose that lesson in the box This month's group lesson, on My Care Group","Ask each Leader Neighbor to change her tablet"],ans:1,why:"Your choice holds for the month and reaches the Leader Neighbors' tablets when they next connect.",review:7}]},
 
 "3.3":{role:"t3",setup:`({me:me().name,ln:IX.w.l20.name,first:IX.w.l20.name.split(" ")[0],n0:S.q.length})`,
  steps:[
