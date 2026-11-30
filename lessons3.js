@@ -70,11 +70,14 @@ const MORE3={
   {t:"do",auto:false,k:"close:declined",html:`Scroll to <b>Close the referral</b> and choose <b>Declined</b>. Then touch <b>Check my work</b>.`,ok:`!!UI.F&&UI.F.close==="declined"`,show:`button[data-f="close"][data-v="declined"]`,hint:`The card Close the referral is below the follow-up questions. Under "Close as", touch Declined.`},
   {t:"do",k:"close:save",html:`Touch the button that closes the referral.`,ok:`S.ref.some(r=>r.p===V.b&&r.closed&&r.closed.how==="declined"&&r.closed.d===TODAY)`,show:`button[data-act="closefu"]`,hint:`The button is in the card Close the referral, under the choice you made.`},
   {t:"task",k:"task:elsewhere",html:`<b>{cname}</b> tells her Leader Neighbor that she was seen last week at another hospital and was given medicine there. Close her referral as <b>seen elsewhere</b>. Then touch <b>Check my work</b>.`,ok:`S.ref.some(r=>r.p===V.c&&r.closed&&r.closed.how==="elsewhere")&&!openRef(IX.p[V.c]).length`,
-   hint:[`The referral of {cname} is still open. Find her on the Referrals tab.`,`Referrals tab, Follow up for {cname}. In the card Close the referral, touch Seen elsewhere, then touch the button that closes the referral.`]}],
+   hint:[`The referral of {cname} is still open. Find her on the Referrals tab.`,`Referrals tab, Follow up for {cname}. In the card Close the referral, touch Seen elsewhere, then touch the button that closes the referral.`]},
+  {t:"do",k:"tab:stock",html:`Touch the <b>Out of stock</b> tab.`,ok:`UI.tab==="stock"&&!UI.mode`,hint:`Out of stock is the third tab, after Referrals.`},
+  {t:"info",html:`<p>This page lists people who said that a medicine was missed because the facility or the pharmacy did not have it. The Promoter asks at the dispensary and records the answer; the Leader Neighbor passes it on. You cannot record the answer yourself.</p><p>Go through this page with your Leader Neighbors at each Care Group meeting, together with the open referrals. Look for an answer that has not yet been passed on to the person, and for a report with no answer after several days, which you raise with the Promoter.</p>`}],
  quiz:[
   {q:"Who can close a referral as declined or seen elsewhere?",opts:["A Leader Neighbor","A Trainer or a Promoter","Only the Administrator"],ans:1,why:"A Leader Neighbor records follow-up. A Trainer or a Promoter closes.",review:0},
   {q:"A person whose referral was closed as declined has a danger sign next month. What happens?",opts:["Nothing, because he declined","A new referral is made: a danger sign always makes one","The Trainer decides"],ans:1,why:"Declining stops routine referrals for a time. A danger sign or an emergency reading always makes a new referral.",review:0},
-  {q:"A person says she went to the clinic, but the clinic has not recorded it. What do you record?",opts:["Close the referral as declined","Went, but the clinic has not recorded it","Nothing"],ans:1,why:"The referral stays open until the clinic records the visit, so you record what she reports and ask the clinic to check.",review:3}]},
+  {q:"A person says she went to the clinic, but the clinic has not recorded it. What do you record?",opts:["Close the referral as declined","Went, but the clinic has not recorded it","Nothing"],ans:1,why:"The referral stays open until the clinic records the visit, so you record what she reports and ask the clinic to check.",review:3},
+  {q:"On the Out of stock page, who records what the dispensary said?",opts:["The Trainer","The Promoter","The Leader Neighbor"],ans:1,why:"The Promoter asks at the dispensary and records the answer. The Trainer reviews the page with her Leader Neighbors.",review:7}]},
 
 "3.6":{role:"t3",setup:`({ln:IX.w.l20.name,cg:me().cg})`,
  steps:[
@@ -91,7 +94,7 @@ const MORE3={
 
 "3.7":{role:"t3",setup:`(()=>{${REFS}if(!rp.length)return null;return Object.assign(R1(rp[rp.length-1],"a"),{n0:S.q.length,ln:IX.w.l19.name})})()`,
  steps:[
-  {t:"info",html:`<p>This is the check for Part 3: one task without hints, then six questions.</p>`},
+  {t:"info",html:`<p>This is the check for Part 3: one task without hints, then eight questions.</p>`},
   {t:"task",w:3,k:"task:declined",html:`You have spoken with <b>{aname}</b>, whose Leader Neighbor is {aln}. After several visits the answer is clear: the person will not go to the health facility and asks not to be reminded. Close this referral in the right way. Then touch <b>Check my work</b>.`,ok:`S.ref.some(r=>r.p===V.a&&r.closed&&r.closed.how==="declined")&&!openRef(IX.p[V.a]).length`,
    bad:[{when:`S.ref.some(r=>r.p===V.a&&r.closed&&r.closed.how==="elsewhere")`,msg:`The referral was closed as seen elsewhere. This person has not been seen anywhere and has decided not to go, which is Declined. Touch "Start this lesson again" to try once more.`}],
    hint:[`The referral of {aname} is still open.`,`Referrals tab, Follow up for {aname}. In the card Close the referral, touch Declined, then touch the button that closes the referral.`]}],
@@ -101,7 +104,9 @@ const MORE3={
   {q:"A new household lies in the Neighbor Group of another of your Leader Neighbors. What do you do?",opts:["Confirm it for the one who found it","Confirm it and pass it to the Leader Neighbor in whose group it lies","Remove it"],ans:1,why:"A household belongs to the Neighbor Group in which it lies."},
   {q:"When is Not a household here used?",opts:["When the family is out","When there is no such household in that place","When the family is new"],ans:1,why:"It removes the entry."},
   {q:"Who records follow-up of a referral?",opts:["Only the clinic","The Leader Neighbor, the Trainer or the Promoter","Only the Administrator"],ans:1,why:"All three record follow-up. Only a Trainer or a Promoter closes."},
-  {q:"What does the Area box change?",opts:["Which Leader Neighbor's households and results the page shows","The size of the letters","Nothing"],ans:0,why:"It narrows a page to one Leader Neighbor, or shows all."}]},
+  {q:"What does the Area box change?",opts:["Which Leader Neighbor's households and results the page shows","The size of the letters","Nothing"],ans:0,why:"It narrows a page to one Leader Neighbor, or shows all."},
+  {q:"How often do you record a Care Group meeting, and where?",opts:["Once a month, on the Referrals tab","Twice a month, on My Care Group","Never: the Promoter records it"],ans:1,why:"After each of the two monthly meetings you record the date, who came, and whether the open referrals were reviewed."},
+  {q:"Your Care Group missed last month's lesson. How do you make it this month's lesson?",opts:["Choose it in the box This month's group lesson, on My Care Group","Ask each Leader Neighbor to change her tablet","It cannot be done"],ans:0,why:"Your choice holds for the month and reaches the Leader Neighbors' tablets when they next connect."}]},
 
 "4.1":{role:"pr1",setup:`(()=>{const ps=inScope().filter(p=>p.age>=35&&!p.dm.dx&&!fingers(p).length&&!openRef(p).length).slice(0,3);if(ps.length<3)return null;const o={me:me().name,rand:CFG.glu.rand,fast:CFG.glu.fast.toFixed(1)};ps.forEach((p,i)=>{o["p"+i]=p.id;o["n"+i]=p.name;});return o})()`,
  steps:[
@@ -127,21 +132,26 @@ const MORE3={
   {t:"do",k:"pbp",chat:[["narr","{aname} had a reading of {last} on {on}."]],html:`Find <b>{aname}</b> in the list and touch <b>Check</b>.`,ok:`UI.mode==="visit"&&!!UI.F&&UI.F.pid===V.a&&UI.F.kind==="prom"`,show:`button[data-act="pbp"][data-id="{a}"]`,bad:[{when:`UI.mode==="visit"&&!!UI.F&&UI.F.pid!==V.a`,msg:`That opened another person. Touch ‹ Cancel and choose {aname}.`}],hint:`Each row ends with a Check button. Find the row of {aname}; Show me where takes you to it.`},
   {t:"do",auto:false,k:"prom:fill",chat:[["them","No danger signs. Nobody has told me that I have high blood pressure or diabetes.","{afirst}"],["narr","After five minutes of rest the readings are 158 over 98, and then 156 over 96."]],html:`Record the answers and both readings. Then touch <b>Check my work</b>.`,ok:`(()=>{const F=UI.F,r=F&&F.r;return !!F&&F.warn.length===1&&F.warn[0]==="__none"&&F.dxH==="n"&&F.dxD==="n"&&+r[0][0]===158&&+r[0][1]===98&&+r[1][0]===156&&+r[1][1]===96})()`,hint:`Step 1: None of these. Step 2: No for high blood pressure and No for diabetes. Readings: 158 and 98, then 156 and 96.`},
   {t:"info",html:`<p>The note reads: <b>Refer to the facility for confirmation and treatment. The reading is raised on a second day.</b></p>`},
-  {t:"do",k:"save",html:`Touch <b>Save the visit</b>.`,ok:`UI.mode!=="visit"&&S.ref.some(r=>r.p===V.a&&r.d===TODAY&&r.code==="confirm")`,hint:`Save the visit is the last button on the page.`}],
+  {t:"do",k:"save",html:`Touch <b>Save the visit</b>.`,ok:`UI.mode!=="visit"&&S.ref.some(r=>r.p===V.a&&r.d===TODAY&&r.code==="confirm")`,hint:`Save the visit is the last button on the page.`},
+  {t:"info",html:`<p>One more rule. When a person never diagnosed has a first reading of <b>160 over 100 or more</b>, the second check is due within <b>7 days</b>, not one month. The Leader Neighbor sees it on her Today list as <b>Re-check a high reading within 7 days</b>. The list on this page is ordered with the highest readings first, so these people are at the top: check them first, or make sure the Leader Neighbor has.</p>`}],
  quiz:[
   {q:"Who is on the BP re-checks list?",opts:["Everyone on medicine","People never diagnosed whose last reading was raised, with no open referral","Everyone aged 35 or older"],ans:1,why:"They need a second reading on another day.",review:0},
-  {q:"The second reading, on another day, is also raised. What happens?",opts:["The person is referred to the facility for confirmation and treatment","A third check next month","Nothing"],ans:0,why:"Raised on a second day leads to a referral.",review:4}]},
+  {q:"The second reading, on another day, is also raised. What happens?",opts:["The person is referred to the facility for confirmation and treatment","A third check next month","Nothing"],ans:0,why:"Raised on a second day leads to a referral.",review:4},
+  {q:"A woman never diagnosed has a first reading of 168 over 102 and no danger sign. When is she checked again?",opts:["At the next visit, within one month","Within 7 days","She is not checked again"],ans:1,why:"A first reading of 160 over 100 or more is checked again within 7 days.",review:6}]},
 
-"4.3":{role:"pr1",setup:`({me:me().name})`,
+"4.3":{role:"pr1",setup:`(()=>{const t=S.w.filter(x=>x.role==="lnt")[0];return {me:me().name,t1:t.name,t1id:t.id}})()`,
  steps:[
   {t:"do",k:"tab:coach",html:`Touch the <b>Quality</b> tab.`,ok:`UI.tab==="coach"&&!UI.mode`,hint:`Quality is the fifth tab.`},
   {t:"info",html:`<p>The Promoter supervises the Trainers. The page begins with the <b>Priority supervision visits</b> that are due. The table <b>Leader Neighbor Trainers</b> shows, for each Trainer, the latest checklist score for the Care Group meeting she leads and how many of her Leader Neighbors are below target. The button <b>Observe meeting</b> opens the checklist.</p><p>Below it are the Leader Neighbors of your Care Groups, and the steps most often not done, which show what to teach again.</p>`},
   {t:"ask",kind:"num",q:"How many Trainers are listed in the table Leader Neighbor Trainers?",ans:`document.querySelectorAll('button[data-act="qivc"][data-id^="t"]').length`,why:"Each of your Trainers has one row."},
   {t:"do",k:"area:cg3",html:`In the <b>Area</b> box, choose <b>Care Group 3</b>.`,ok:`UI.area==="cg3"`,show:`#area`,hint:`Open the Area box under the title and choose Care Group 3.`},
-  {t:"do",k:"area:all",html:`Set the Area box back to <b>All</b>.`,ok:`UI.area==="all"`,show:`#area`,hint:`Open the Area box and choose All.`}],
+  {t:"do",k:"area:all",html:`Set the Area box back to <b>All</b>.`,ok:`UI.area==="all"`,show:`#area`,hint:`Open the Area box and choose All.`},
+  {t:"info",html:`<p>Two more things on this page show who comes to meetings.</p><p>In the table <b>Leader Neighbors</b>, the column <b>Care Group meetings attended</b> gives, for each Leader Neighbor, how many of her Trainer's meetings she came to. The column <b>Patients' attendance</b> is different: it is the share of her own patients who came to her monthly group lessons.</p><p>Lower down, the table <b>Care Group meetings</b> has one row for each Trainer: the meetings she has recorded this month, out of the two expected, her meetings in all, her Leader Neighbors' attendance, and the date of the last meeting. A Trainer with no meeting recorded this month needs a call.</p>`},
+  {t:"ask",kind:"num",q:"In the table Care Group meetings, how many meetings has {t1} recorded this month?",ans:`cgmOf(V.t1id).filter(g=>g.m===CUR).length`,why:"The column Meetings this month reads, for example, 2 of 2. The first number is the answer."}],
  quiz:[
   {q:"Whom does the Promoter observe with the checklist?",opts:["The Trainers, at the Care Group meetings they lead","The clinic staff","The Enumerators"],ans:0,why:"The Promoter supervises the Trainers, and can also observe Leader Neighbors.",review:1},
-  {q:"What do the steps most often not done tell you?",opts:["Who to dismiss","What to teach again","Nothing useful"],ans:1,why:"A step that many workers miss is a subject for the next training.",review:1}]},
+  {q:"What do the steps most often not done tell you?",opts:["Who to dismiss","What to teach again","Nothing useful"],ans:1,why:"A step that many workers miss is a subject for the next training.",review:1},
+  {q:"What does the column Care Group meetings attended show for a Leader Neighbor?",opts:["How many of her patients came to her group lesson","How many of her Trainer's meetings she came to","How many home visits she made"],ans:1,why:"Her patients' attendance at her own group lessons is in the column beside it.",review:5}]},
 
 "4.4":{role:"pr1",setup:`({me:me().name})`,
  steps:[
@@ -151,10 +161,13 @@ const MORE3={
   {t:"ask",kind:"num",q:"In section 1, how many adults aged 35 or older have been screened for blood pressure? Give the number.",ans:`calc(scope()).screened`,why:"It is the first row of section 1, in the Number column."},
   {t:"do",k:"area:cg3",html:`In the <b>Area</b> box, choose <b>Care Group 3</b>.`,ok:`UI.area==="cg3"`,show:`#area`,hint:`Open the Area box under the title and choose Care Group 3.`},
   {t:"ask",kind:"num",q:"Now the report is for Care Group 3 alone. How many adults aged 35 or older does it have?",ans:`calc(scope()).A`,why:"The line under the title changes with the Area box."},
-  {t:"do",k:"area:all",html:`Set the Area box back to <b>All</b>.`,ok:`UI.area==="all"`,show:`#area`,hint:`Open the Area box and choose All.`}],
+  {t:"do",k:"area:all",html:`Set the Area box back to <b>All</b>.`,ok:`UI.area==="all"`,show:`#area`,hint:`Open the Area box and choose All.`},
+  {t:"info",html:`<p>Three parts of the report are newer than the rest.</p><p><b>Section 4, Staying on treatment.</b> The table of reasons for not taking medicine is followed by <b>Other reasons written in</b>, in the people's own words, and by the table <b>Medicine reported out of stock at the facility or pharmacy</b>, which counts the reports for each medicine in each of the last three months. Three or more for one medicine in a month brings a note to raise it with the person in charge of the facility.</p><p><b>Section 8, Work done.</b> Three lines are about meetings: patients' attendance at Neighbor Group lessons; Care Group meetings held this month, with two expected for each Care Group; and Leader Neighbors' attendance at Care Group meetings.</p>`}],
  quiz:[
   {q:"What does each row of a report table give?",opts:["Only a percentage","A number, what it is out of, the percentage, and the target where there is one","Only names"],ans:1,why:"Reading the number and what it is out of guards against being misled by a percentage of a small group.",review:1},
-  {q:"How do you see the report for one Care Group?",opts:["It is not possible","Choose the Care Group in the Area box","Ask the Administrator"],ans:1,why:"The Area box narrows every section.",review:1}]},
+  {q:"How do you see the report for one Care Group?",opts:["It is not possible","Choose the Care Group in the Area box","Ask the Administrator"],ans:1,why:"The Area box narrows every section.",review:1},
+  {q:"Where in Reports do you see how many Leader Neighbors come to Care Group meetings?",opts:["Section 5, Referrals","Section 8, Work done","Section 1, Hypertension"],ans:1,why:"Section 8 has the attendance lines for both kinds of meeting.",review:7},
+  {q:"The out-of-stock table shows 4 reports for one medicine this month. What does the report tell you to do?",opts:["Nothing","Raise it with the person in charge of the facility","Change the patients' medicine"],ans:1,why:"Three or more reports for one medicine in a month point to a supply problem.",review:7}]},
 
 "4.5":{role:"pr1",
  steps:[
@@ -165,7 +178,7 @@ const MORE3={
  quiz:[
   {q:"What is the black mark on each row?",opts:["The target","The average","Last year's result"],ans:0,why:"The black mark shows the target for that measure.",review:1}]},
 
-"4.8":{role:"pr1",setup:`(()=>{CFG.mods={tb:false,hiv:false};const v=stkOpen().filter(stkForProm).sort((a,b)=>a.d<b.d?-1:1)[0];if(!v)return null;const p=IX.p[v.p];return {vid:v.id,a:p.id,aname:p.name,afirst:p.name.split(" ")[0],med:(v.stk.meds||[]).join("; ")||"not named",ln:wName(v.by),day:fmtD(addD(TODAY,5)),iso:addD(TODAY,5),me:me().name}})()`,
+"4.7":{role:"pr1",setup:`(()=>{CFG.mods={tb:false,hiv:false};const v=stkOpen().filter(stkForProm).sort((a,b)=>a.d<b.d?-1:1)[0];if(!v)return null;const p=IX.p[v.p];return {vid:v.id,a:p.id,aname:p.name,afirst:p.name.split(" ")[0],med:(v.stk.meds||[]).join("; ")||"not named",ln:wName(v.by),day:fmtD(addD(TODAY,5)),iso:addD(TODAY,5),me:me().name}})()`,
  steps:[
   {t:"info",html:`<p>For this lesson you are <b>{me}</b>, a Promoter.</p><p>At a home visit, a person may say that a medicine was missed because the facility or the pharmacy did not have it. The Leader Neighbor records that reason, and the Register sends you a report. Your task is to ask at the dispensary of the Salvation Army facility, within three working days, whether the medicine is in stock, and if not, when it is expected.</p><p>You never suggest another medicine or a change of dose. That is the clinician's decision.</p>`},
   {t:"do",k:"tab:stock",html:`Touch the <b>Out of stock</b> tab.`,ok:`UI.tab==="stock"&&!UI.mode`,hint:`Out of stock is the third tab.`},
@@ -179,9 +192,9 @@ const MORE3={
   {q:"After you save an answer, who tells the person?",opts:["The Leader Neighbor, who sees the answer on the Today list","Nobody","The Administrator"],ans:0,why:"The answer appears on the Leader Neighbor's Today list as a card to pass on.",review:6},
   {q:"The table shows four reports for the same medicine this month. What do you do?",opts:["Nothing: each person has been told","Raise it with the person in charge of the facility","Tell the patients to buy another medicine"],ans:1,why:"Three or more reports for one medicine in a month point to a supply problem at the facility.",review:2}]},
 
-"4.7":{role:"pr1",setup:`(()=>{const p=inScope().filter(p=>p.age>=35&&!p.dm.dx&&!fingers(p).length&&!openRef(p).length)[4];if(!p)return null;return {a:p.id,aname:p.name,ln:IX.w[IX.hh[p.hh].ln].name}})()`,
+"4.8":{role:"pr1",setup:`(()=>{const p=inScope().filter(p=>p.age>=35&&!p.dm.dx&&!fingers(p).length&&!openRef(p).length)[4];if(!p)return null;return {a:p.id,aname:p.name,ln:IX.w[IX.hh[p.hh].ln].name}})()`,
  steps:[
-  {t:"info",html:`<p>This is the check for Part 4: one task without hints, then seven questions.</p>`},
+  {t:"info",html:`<p>This is the check for Part 4: one task without hints, then nine questions.</p>`},
   {t:"task",w:3,k:"task:finger",html:`It is screening day. <b>{aname}</b> (Leader Neighbor: {ln}) has not eaten since last night and has no danger sign. The meter shows <b>6.2</b>. Record the result correctly. Then touch <b>Check my work</b>.`,ok:`fingers(IX.p[V.a]).some(g=>g.d===TODAY&&g.v===6.2&&g.fast&&!g.sick)`,
    bad:[{when:`fingers(IX.p[V.a]).some(g=>g.d===TODAY&&!g.fast)`,msg:`The result was saved without the Fasting tick. The person had not eaten, so Fasting should be ticked. Touch "Start this lesson again" to try once more.`}],
    hint:[`No fasting result of 6.2 has been saved for {aname}.`,`Screening day tab. In the row of {aname}, type 6.2, tick Fasting, leave Danger sign unticked, and touch Save in that row.`]}],
@@ -192,6 +205,8 @@ const MORE3={
   {q:"Who is on the BP re-checks list?",opts:["People with one raised reading, never diagnosed, with no open referral","People on medicine","Children"],ans:0,why:"They need a second reading on another day."},
   {q:"Who may see the colours for hypertension and diabetes on the census map?",opts:["Everyone","The Administrator, the Promoters and the clinic staff"],ans:1,why:"The colours show a health condition."},
   {q:"On the Care Groups compared page, what is the black mark?",opts:["The target","The lowest result"],ans:0,why:"Each measure with a target shows it as a black mark."},
-  {q:"Whom does the Promoter supervise directly?",opts:["The Trainers","The Enumerators only","Nobody"],ans:0,why:"The Promoter supervises the Trainers of her Care Groups."}]},
+  {q:"Whom does the Promoter supervise directly?",opts:["The Trainers","The Enumerators only","Nobody"],ans:0,why:"The Promoter supervises the Trainers of her Care Groups."},
+  {q:"A report says a patient's medicine was out of stock. What is your task?",opts:["Suggest another medicine","Ask at the facility's dispensary within three working days and record the answer","Refer the patient"],ans:1,why:"You record what the dispensary said, and the Leader Neighbor passes it on. You never suggest another medicine."},
+  {q:"A person never diagnosed has a first reading of 164 over 100. When is the second check due?",opts:["Within 7 days","Within one month","In three months"],ans:0,why:"A first reading of 160 over 100 or more is checked again within 7 days."}]},
 };
 for(const l of LESSONS)if(MORE3[l.id])Object.assign(l,MORE3[l.id]);

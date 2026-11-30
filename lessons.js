@@ -167,8 +167,8 @@ const LESSONS=[
  quiz:[
   {q:"Who can see the colours for hypertension and diabetes on the map?",opts:["Everyone who uses the Register","The Administrator, the Promoters and the clinic staff","Leader Neighbors and Trainers"],ans:1,why:"These colours show a health condition, so only the Administrator, the Promoters and the clinic staff see them. Leader Neighbors and Trainers see the visit schedule instead.",review:2},
   {q:"What is a Neighbor Group?",opts:["A group of Trainers","The neighbouring households that one Leader Neighbor visits","All the households in the project"],ans:1,why:"One Leader Neighbor visits one Neighbor Group. Several Neighbor Groups make one Care Group area, served by one Trainer.",review:2}]},
-{id:"4.7",part:"4",title:"Promoter check",fmt:"Check",mins:10},
-{id:"4.8",part:"4",title:"Medicine out of stock",fmt:"Guided steps, then questions",mins:10},
+{id:"4.7",part:"4",title:"Medicine out of stock",fmt:"Guided steps, then questions",mins:10},
+{id:"4.8",part:"4",title:"Promoter check",fmt:"Check",mins:10},
 
 /* ---------------- Part 5 ---------------- */
 {id:"5.1",part:"5",title:"Workers, sign-in names and PINs",fmt:"Reading, then questions",mins:10},
