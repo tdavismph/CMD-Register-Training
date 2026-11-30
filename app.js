@@ -49,6 +49,10 @@ async function startLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l||!built(
 function enter(i){RUN.i=i;RUN.miss=0;RUN.A="";RUN.fb=null;RUN.sel=null;RUN.tries=0;const s=RUN.steps[i];
   if(!s){RUN.state="quiz";RUN.qi=0;return enterQ();}
   RUN.state=s.t==="task"?"do":s.t;if(s.t==="ask"){RUN.q=prepQ(s);}if(s.pre){const r=R.ev(s.pre,RUN.V);if(r&&typeof r==="object")Object.assign(RUN.V,JSON.parse(JSON.stringify(r)));}
+  {const n=RUN.steps[RUN.i+1];RUN.nextDone0=!!(n&&(n.t==="do"||n.t==="task")&&R.ev(n.ok,RUN.V,RUN.A)===true);}
+  /* A step that is already done when it starts would be praised although the learner did nothing. For a "touch this tab" step, the Register is first moved to another tab. */
+  if(isAuto(s)&&R.ev(s.ok,RUN.V,RUN.A)===true){const k=s.k||"";
+    if(k.startsWith("tab:"))R.ev('(()=>{const t=TABS[me().role].map(x=>x[0]).find(x=>x!==A&&x!=="account");UI.mode=null;UI.pid=null;UI.F=null;UI.tab=t;render();return 1})()',RUN.V,k.slice(4));}
   render();watch();if(s.t==="do"&&s.show)setTimeout(()=>{if(RUN&&RUN.steps[RUN.i]===s)R.show(fillRaw(s.show,RUN.V));},350);}
 function prepQ(s){let q=Object.assign({},s);if(s.dyn){const d=R.ev(s.dyn,RUN.V)||{opts:[],ans:0};q.opts=d.opts;q.ans=d.ans;}if(s.kind==="num")q.num=+R.ev(s.ans,RUN.V);return q;}
 function enterQ(){const qs=RUN.l.quiz||[];if(RUN.qi>=qs.length)return finish();RUN.q=prepQ(qs[RUN.qi]);RUN.fb=null;RUN.sel=null;RUN.tries=0;RUN.state="quizq";render();}
@@ -61,6 +65,7 @@ function onRegClick(e){if(!RUN)return;const t=e.target,b=t.closest&&t.closest("b
   if(t.closest&&t.closest("input,select,textarea,canvas,label,option,.mapbtn,summary"))return;   // typing, moving the map and reading notes are never counted as wrong
   if(!b)return;const my=++seq,i=RUN.i;setTimeout(()=>{if(!RUN||RUN.i!==i||my!==seq||(RUN.fb&&RUN.fb.good))return;judge(false);},420);}
 function judge(byButton){const s=RUN.steps[RUN.i];if(R.ev(s.ok,RUN.V,RUN.A)===true)return good();
+  {const n=RUN.steps[RUN.i+1];if(!RUN.nextDone0&&n&&(n.t==="do"||n.t==="task")&&R.ev(n.ok,RUN.V,RUN.A)===true){good();RUN.fb.sub+=". You also did the next step already, which is fine.";return render();}}
   for(const b of s.bad||[])if(R.ev(b.when,RUN.V,RUN.A)===true)return wrong(b.msg);
   if(!byButton&&s.partial&&R.ev(s.partial,RUN.V,RUN.A)===true)return;
   wrong(Array.isArray(s.hint)?s.hint[Math.min(RUN.miss,s.hint.length-1)]:s.hint);}
