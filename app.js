@@ -136,9 +136,13 @@ function qHtml(q,inQuiz){const f=RUN.fb,done=f&&f.done,L="ABCDEFGH";let o='<div 
   else o+='<div class="row"><button class="pri" data-act="answer">Check my answer</button></div>';
   return o+"</div>";}
 const reviewBtn=q=>q.review!=null&&RUN.steps[q.review]?'<button class="link" data-act="review" data-i="'+q.review+'">Review that part of the lesson</button>':"";
+/* Who the learner is in this lesson, read from the Register once the lesson is set up, so that someone learning another role always knows whose work this is. */
+const ROLEART={ln:"a Leader Neighbor",lnt:"a Leader Neighbor Trainer",prom:"a Promoter (Community Health Officer)",admin:"the Administrator",clinic:"a member of the clinic staff",enum:"one of a pair of Enumerators",sup:"the Survey supervisor"};
+function whoLine(){if(!RUN||RUN.state==="loading"||RUN.state==="noreg")return"";if(!RUN.who){const w=R.ev('(()=>{const w=me();return w?[w.role,w.name]:null})()');if(!w)return"";RUN.who=w;}
+  return '<p class="small" style="margin:2px 0 8px">In this lesson you are <b>'+esc(ROLEART[RUN.who[0]]||RUN.who[0])+"</b>"+(RUN.who[1]?" ("+esc(RUN.who[1])+" in the Register)":"")+".</p>";}
 function vLesson(){if(!RUN)return vMap();const l=RUN.l,P=PARTS[l.part],n=(RUN.steps||l.steps).length+(l.quiz||[]).length,at=RUN.state==="quizq"?RUN.steps.length+RUN.qi:RUN.state==="done"?n:RUN.i;
   let o='<div class="row"><button class="link" data-go="map">‹ Lessons</button><span class="grow"></span><button class="link" data-lesson="'+l.id+'">Start this lesson again</button></div>'+
-    '<div><span class="tag" style="--c:'+P.c+'">'+(/\d/.test(l.part)?"Part "+l.part:P.title)+"</span> <span class='small muted'>"+esc(l.fmt)+"</span></div><h1>"+l.id+" "+esc(l.title)+'</h1><div class="prog" style="--c:'+P.c+'"><i style="width:'+Math.round(100*at/n)+'%"></i></div>';
+    '<div><span class="tag" style="--c:'+P.c+'">'+(/\d/.test(l.part)?"Part "+l.part:P.title)+"</span> <span class='small muted'>"+esc(l.fmt)+"</span></div><h1>"+l.id+" "+esc(l.title)+"</h1>"+whoLine()+'<div class="prog" style="--c:'+P.c+'"><i style="width:'+Math.round(100*at/n)+'%"></i></div>';
   if(RUN.state==="loading")return o+'<div class="card"><p>Opening the Register and setting up the lesson…</p></div>';
   if(RUN.state==="noreg")return o+'<div class="card"><p>The Register could not be opened in the other pane, so this lesson cannot run here.</p></div>';
   if(RUN.state==="nodata")return o+'<div class="card"><p>The example data has nobody who fits this lesson today. Please tell the Administrator.</p></div>';
