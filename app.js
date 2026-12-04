@@ -46,6 +46,9 @@ async function startLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l||!built(
   R.role(l.role);await new Promise(r=>setTimeout(r,150));
   try{R.ev('typeof setPlang==="function"&&setPlang("en")');}catch(e){}
   try{R.ev('typeof pzOn==="function"&&(CFG.pulse.on='+(l.pulse?"true":"false")+',1)');}catch(e){}   // pulse surveys are off in the practice copy, except in the lesson that teaches them
+  /* Register 0.45 asks, after "None of these", about signs of a stroke that went away. In the practice copy that answer starts as No,
+     so that the older lessons run as written, except in lesson 2.4b, which teaches the question. */
+  try{R.ev('typeof tiaAsk==="function"&&(window.TIAPRE='+(l.tia?"false":"true")+',window.__sv0||(window.__sv0=startVisit,startVisit=function(){const r=window.__sv0.apply(this,arguments);if(window.TIAPRE&&UI.F)UI.F.tia="n";return r;}),1)');}catch(e){}
   if(l.setup){const v=R.ev(l.setup);if(v==null&&/return null/.test(l.setup)){RUN.state="nodata";return render();}RUN.V=JSON.parse(JSON.stringify(v||{}));}
   RUN.steps=l.steps.filter(s=>!s.when||R.ev(s.when,RUN.V));enter(0);}
 function enter(i){RUN.i=i;RUN.miss=0;RUN.A="";RUN.fb=null;RUN.sel=null;RUN.tries=0;const s=RUN.steps[i];
