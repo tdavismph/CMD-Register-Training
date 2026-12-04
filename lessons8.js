@@ -1,8 +1,9 @@
-/* Build 0.44 of the Register: pulse surveys. Lesson 5.11 for the Administrator, and a note at the end of lesson 2.5 for everyone who learns the home visit. */
+/* Build 0.44 of the Register: pulse surveys. Lesson 5.11 for the Administrator, and a note at the end of lesson 2.5 for everyone who learns the home visit.
+   In every other lesson the manual turns pulse surveys off in the practice copy, so that the visits match the lessons. */
 (l=>{if(l&&l.steps)l.steps.push({t:"info",html:`<p><b>A question from the project.</b> In some months a card with this title appears in the visit, after the blood pressure. It holds one question that the Administrator has written, for example about the clinic.</p><p>As a Leader Neighbor, you read the question and the answers aloud exactly as they are written, and touch the answer the person gives. Do not explain the question in other words, and do not suggest an answer. If the person does not want to answer, or you could not ask, touch <b>Not asked, or declined to answer</b>.</p><p>Each person is asked once. The card does not appear when the visit finds an emergency: then the only task is to help the person reach the facility.</p>`});})(LESSONS.find(l=>l.id==="2.5"));
 
 LESSONS.push(
-{id:"5.11",part:"5",title:"Pulse surveys",fmt:"Guided steps",mins:12,role:"adm",
+{id:"5.11",part:"5",title:"Pulse surveys",fmt:"Guided steps",mins:12,role:"adm",pulse:true,
  setup:`(()=>{UI.PZ=null;const D=pzDraft(),z=pzList().slice().sort((a,b)=>a.to<b.to?1:-1)[0];if(z&&D.from<=z.to){D.from=addD(z.to,1);D.to=addD(D.from,29);}return {}})()`,
  steps:[
   {t:"info",html:`<p>As the Administrator, you can put <b>one question</b> to the people in care, through the Leader Neighbors, for a few weeks. This is a <b>pulse survey</b>. It gives a quick reading on one matter, such as whether the clinic had the medicine.</p><p>During the dates you choose, each Leader Neighbor sees the question in the home visit of every person with high blood pressure or diabetes, once for each person. It comes after the warning signs and the blood pressure, and it is left out when the visit finds an emergency.</p>`},
