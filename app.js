@@ -50,6 +50,9 @@ async function startLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l||!built(
      In the practice copy that answer starts as Yes, so that the older lessons (where a sign is present today) run as written,
      except in lesson 2.4b, which teaches signs that have passed. */
   try{R.ev('typeof wPast==="function"&&(window.NOWPRE='+(l.tia?"false":"true")+',window.__sv0||(window.__sv0=startVisit,startVisit=function(){const r=window.__sv0.apply(this,arguments);if(window.NOWPRE&&UI.F)UI.F.now="y";return r;}),1)');}catch(e){}
+  /* Register 0.47 asks for permission before a person's first home visit. The practice copy switches that question off, so that the
+     older lessons run as written, except in a lesson marked consent:true, which teaches it. */
+  try{R.ev('window.CONASK='+(l.consent?'true':'false'));}catch(e){}
   if(l.setup){const v=R.ev(l.setup);if(v==null&&/return null/.test(l.setup)){RUN.state="nodata";return render();}RUN.V=JSON.parse(JSON.stringify(v||{}));}
   RUN.steps=l.steps.filter(s=>!s.when||R.ev(s.when,RUN.V));enter(0);}
 function enter(i){RUN.i=i;RUN.miss=0;RUN.A="";RUN.fb=null;RUN.sel=null;RUN.tries=0;const s=RUN.steps[i];
