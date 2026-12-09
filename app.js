@@ -53,6 +53,9 @@ async function startLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l||!built(
   /* Register 0.47 asks for permission before a person's first home visit. The practice copy switches that question off, so that the
      older lessons run as written, except in a lesson marked consent:true, which teaches it. */
   try{R.ev('window.CONASK='+(l.consent?'true':'false'));}catch(e){}
+  /* Register 0.51 asks for a phone number and for consent to messages at the census and at the first home visit. The practice copy switches
+     those questions off, so that the older lessons run as written, except in a lesson marked phone:true. */
+  try{R.ev('window.PHASK='+(l.phone?'true':'false'));}catch(e){}
   try{R.ev('window.LOCSIM='+(+l.loc||0));}catch(e){}   // Register 0.50: with the example data the tablet's real location is not read; a lesson marked loc:<metres> behaves as if the tablet were that far from the house
   if(l.setup){const v=R.ev(l.setup);if(v==null&&/return null/.test(l.setup)){RUN.state="nodata";return render();}RUN.V=JSON.parse(JSON.stringify(v||{}));}
   RUN.steps=l.steps.filter(s=>!s.when||R.ev(s.when,RUN.V));enter(0);}
